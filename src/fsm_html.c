@@ -1868,8 +1868,6 @@ static void print_data_translator_information_sm(pITERATOR_HELPER pih, pID_INFO 
 
 	fprintf(pih->fout
 			, "<p>This translator is implemented by machine "
-			  ":doc:`%s`"
-			, pd->implementingMachine->name
 			);
 
 	print_machine_page_link(pih->fout , pd->implementingMachine->name);
