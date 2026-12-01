@@ -105,6 +105,6 @@ table.no_border th, table.no_border td {
 
 .overview {
 	margin: 0 auto;
-	box-sizing: boarder-box;
+	box-sizing: border-box;
 	display: flow;
 }
