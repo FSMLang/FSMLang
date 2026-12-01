@@ -249,7 +249,7 @@ code {
 		<th class=stateName>s1</th>
 		<td class=action>a0<br/>shares event with:
 	<ul class="return_decl">
-<li>e1_e2_translator</li>
+<li><a href="e1_e2_translator.html" target="FSMLang-e1_e2_translator">e1_e2_translator</a></li>
 </ul>
 <br/><b>transition</b> : none</td>
 		<td class=action>a1<br/><b>transition</b> : none</td>
@@ -276,6 +276,9 @@ code {
 <tr>
 <td class="label">e0</td>
 <td>
+<p>This event is shared with:</p><ul class="return_decl">
+<li><a href="e1_e2_translator.html" target="FSMLang-e1_e2_translator">e1_e2_translator</a></li>
+</ul>
 <p>Handled In 1 of 1 (100 %) States:</p>
 	<ul>
 		<li>s1</li>
@@ -367,7 +370,7 @@ int i;
 <td class="label">a0</td>
 <td>
 
-<br/><br/>Shares event to:<ul class="return_decl"><li>e1_e2_translator</li>
+<br/><br/>Shares event to:<ul class="return_decl"><li><a href="e1_e2_translator.html" target="FSMLang-e1_e2_translator">e1_e2_translator</a></li>
 </ul>
 <p>Matrices:</p>
 	<ul>

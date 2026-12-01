@@ -254,7 +254,7 @@ code {
 		<th class=stateName>s2</th>
 		<td class=action>a1<br/>shares event with:
 	<ul class="return_decl">
-<li>bof</li>
+<li><a href="bof.html" target="FSMLang-bof">bof</a></li>
 </ul>
 <br/><b>transition</b> : none</td>
 		<td class=nullAction><br/><b>transition</b> : none</td>
@@ -281,9 +281,6 @@ code {
 <tr>
 <td class="label">e1</td>
 <td>
-<p>This event is shared with:</p><ul class="return_decl">
-<li>bof</li>
-</ul>
 <p>Handled In 1 of 2 (50 %) States:</p>
 	<ul>
 		<li>s2</li>
@@ -370,7 +367,7 @@ code {
 <td class="label">a1</td>
 <td>
 
-<br/><br/>Shares event to:<ul class="return_decl"><li>bof</li>
+<br/><br/>Shares event to:<ul class="return_decl"><li><a href="bof.html" target="FSMLang-bof">bof</a></li>
 </ul>
 <p>Matrices:</p>
 	<ul>

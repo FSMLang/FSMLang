@@ -13,6 +13,9 @@ CLEAN_SUITES=$(addsuffix .clean, $(SUITES))
 runtest: $(SUITES)
 	@echo "all html tests pass"
 
+recordtest: runtest
+	@echo $(notdir $(shell pwd)) >> ../done
+
 clean: $(CLEAN_SUITES)
 
 $(SUITES):

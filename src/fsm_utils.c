@@ -1843,6 +1843,27 @@ bool find_machine_implemented_states(pLIST_ELEMENT pelem, void *data)
     return ((pstate->type_data.state_data.state_flags & sfImplementedBySubMachine) == sfImplementedBySubMachine);
 }
 
+bool find_legitimate_sharer(pLIST_ELEMENT pelem, void *data)
+{
+	pMACHINE_INFO    pmi    = (pMACHINE_INFO) pelem->mbr;
+	pITERATOR_HELPER pih    = (pITERATOR_HELPER) data;
+	pID_INFO         pevent = pih->pid;
+	pEVENT_DATA      ped    = &pevent->type_data.event_data;
+
+	FSMLANG_DEVELOP_PRINTF(pih->fout, "/* FSMLANG_DEVELOP: %s; machine: %s */\n", __func__, pmi->name->name);
+
+	return (
+			FDPC(pih->fout, (pmi != pih->pmi))
+			&& (FDPC(pih->fout, !(pmi->modFlags & mfStateImplementing)))
+			&& (FDPC(pih->fout, !(pmi->modFlags & mfTranslatorImplementing))
+				|| (FDPC(pih->fout, !ped->puser_event_data)
+					|| FDPC(pih->fout, !ped->puser_event_data->translator)
+					|| FDPC(pih->fout, (ped->puser_event_data->translator->type_data.translator_data.implementingMachine->type_data.machine_pid_data.pmi != pmi))
+					)
+				)
+			);
+}
+
 #ifdef PARSER_DEBUG
 
 typedef struct _debug_list_helper_ DEBUG_LIST_HELPER, *pDEBUG_LIST_HELPER;

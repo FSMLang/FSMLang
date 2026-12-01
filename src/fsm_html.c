@@ -629,7 +629,7 @@ static bool print_state_chart_state_row_event(pLIST_ELEMENT pelem, void *data)
 					  );
 			  iterate_list(pevent->type_data.event_data.psharing_sub_machines
 						   , print_machine_name_as_list_element
-						   , pih->fout
+						   , pih
 						   );
 			  fprintf(pih->fout,"</ul>\n"
 					  );
@@ -731,6 +731,8 @@ static bool print_event_table_event_row(pLIST_ELEMENT pelem, void *data)
 	pID_INFO         pevent = (pID_INFO)         pelem->mbr;
 	pITERATOR_HELPER pih    = (pITERATOR_HELPER) data;
 	pEVENT_DATA      ped    = &pevent->type_data.event_data;
+
+	pih->pid = pevent;
 	
 	fprintf(pih->fout, "<tr>\n");
 	fprintf(pih->fout
@@ -751,7 +753,7 @@ static bool print_event_table_event_row(pLIST_ELEMENT pelem, void *data)
 			);
 
 	if (ped->psharing_sub_machines
-		&& (ped->psharing_sub_machines->count > pih->pmi->translators_implemented_by_machine)
+		&& iterate_list(ped->psharing_sub_machines, find_legitimate_sharer, pih)
 		)
 	{
 		fprintf(pih->fout
@@ -759,7 +761,7 @@ static bool print_event_table_event_row(pLIST_ELEMENT pelem, void *data)
 			   );
 		iterate_list(ped->psharing_sub_machines
 					 , print_non_translator_implementing_machine_name_as_list_element
-					 , pih->fout
+					 , pih
 					);
 		fprintf(pih->fout, "</ul>\n"
 			   );
@@ -1048,13 +1050,18 @@ static bool print_transition_fn_table_transition_fn_row(pLIST_ELEMENT pelem, voi
 
 static bool print_machine_name_as_list_element(pLIST_ELEMENT pelem, void *data)
 {
-   pMACHINE_INFO pmi  = (pMACHINE_INFO) pelem->mbr;
-   FILE         *fout = (FILE*) data;
+   pMACHINE_INFO    pmi  = (pMACHINE_INFO) pelem->mbr;
+   pITERATOR_HELPER pih  = (pITERATOR_HELPER) data;
 
-   fprintf(fout
-		   , "<li>%s</li>\n"
-		   , pmi->name->name
+   fprintf(pih->fout
+		   , "<li>"
 		  );
+
+   print_machine_page_link(pih->fout , pmi->name->name);
+
+   fprintf(pih->fout
+		   , "</li>\n"
+		   );
 
    return false;
 }
@@ -1062,14 +1069,21 @@ static bool print_machine_name_as_list_element(pLIST_ELEMENT pelem, void *data)
 static bool print_non_translator_implementing_machine_name_as_list_element(pLIST_ELEMENT pelem, void *data)
 {
    pMACHINE_INFO pmi  = (pMACHINE_INFO) pelem->mbr;
-   FILE         *fout = (FILE*) data;
+   pITERATOR_HELPER pih    = (pITERATOR_HELPER) data;
+   pID_INFO         pevent = pih->pid;
+   pEVENT_DATA      ped    = &pevent->type_data.event_data;
 
-   if (!(pmi->modFlags & mfTranslatorImplementing))
+   if (iterate_list(ped->psharing_sub_machines, find_legitimate_sharer, pih))
    {
-	   fprintf(fout
-			   , "<li>%s</li>\n"
-			   , pmi->name->name
+	   fprintf(pih->fout
+			   , "<li>"
 			  );
+
+	   print_machine_page_link(pih->fout , pmi->name->name);
+
+	   fprintf(pih->fout
+			   , "</li>\n"
+			   );
    }
 
    return false;
@@ -1121,7 +1135,7 @@ static bool print_action_table_row(pLIST_ELEMENT pelem, void *data)
          fprintf(pih->fout,"\n<br/><br/>Shares event to:<ul class=\"return_decl\">");
          iterate_list(pevent->type_data.event_data.psharing_sub_machines
                       , print_machine_name_as_list_element
-                      , pih->fout
+                      , pih
                       );
          fprintf(pih->fout,"</ul>\n"
                  );

@@ -85,11 +85,6 @@ This event is handled identically in all states.
 
 
 
-These sub-machines share this event:
-
-* :doc:`e1_e2_translator`
-
-
 These states handle this event:
 
 * :ref:`s1 <test_fsm.s1>`
@@ -108,11 +103,6 @@ These actions are taken in response to this event:
 
 e1
 ~~
-
-These sub-machines share this event:
-
-* :doc:`e1_e2_translator`
-
 
 This event has data.
 
@@ -135,11 +125,6 @@ Structure:
 
 e2
 ~~
-
-These sub-machines share this event:
-
-* :doc:`e1_e2_translator`
-
 
 This event has data.
 

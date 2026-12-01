@@ -615,6 +615,7 @@ char *create_string_from_file(FILE*,unsigned long*);
 pID_INFO get_transition(pMACHINE_INFO,unsigned,unsigned);
 pID_INFO get_action(pMACHINE_INFO,unsigned,unsigned);
 char *create_sequence_name(unsigned);
+bool find_legitimate_sharer(pLIST_ELEMENT,void*);
 
 
 #endif /* ----------- nothing below this line ---------------- */

@@ -41,7 +41,5 @@
 void define_needed_event_sharing_functions(pFSMCOutputGenerator);
 void declare_needed_event_sharing_functions(pFSMCOutputGenerator);
 
-bool find_legitimate_sharer(pLIST_ELEMENT,void*);
-
 #endif
 

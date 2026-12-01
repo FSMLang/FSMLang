@@ -104,7 +104,7 @@ static void print_event_sequences(pFSMRSTOutputGenerator);
 static void eat_spaces(FILE*,char*);
 static bool print_pid_as_reference_in_list(pLIST_ELEMENT,void*);
 static bool print_translated_event_as_reference_in_list(pLIST_ELEMENT,void*);
-static bool print_pmi_as_doc_reference_in_list(pLIST_ELEMENT,void*);
+static bool print_non_translator_pmi_as_doc_reference_in_list(pLIST_ELEMENT,void*);
 static bool print_sequence_svg(pLIST_ELEMENT,void*);
 static bool print_sequence(pLIST_ELEMENT,void*);
 static bool print_sequence_node_rst(pLIST_ELEMENT,void*);
@@ -780,14 +780,16 @@ static bool print_event_data(pLIST_ELEMENT pelem, void *data)
 
 	}
 
-	if (pdata->psharing_sub_machines)
+	if (pdata->psharing_sub_machines
+		&& (pdata->psharing_sub_machines->count > PMI(pfsmrstog)->translators_implemented_by_machine)
+		)
 	{
 		fprintf(FOUT(pfsmrstog)
 				, "\n\nThese sub-machines share this event:\n\n"
 				);
 
 		iterate_list(pdata->psharing_sub_machines
-					 , print_pmi_as_doc_reference_in_list
+					 , print_non_translator_pmi_as_doc_reference_in_list
 					 , pfsmrstog
 					 );
 
@@ -1283,16 +1285,18 @@ static bool print_translated_event_as_reference_in_list(pLIST_ELEMENT pelem, voi
 	return false;
 }
 
-static bool print_pmi_as_doc_reference_in_list(pLIST_ELEMENT pelem, void *data)
+static bool print_non_translator_pmi_as_doc_reference_in_list(pLIST_ELEMENT pelem, void *data)
 {
 	pMACHINE_INFO          pmi       = (pMACHINE_INFO) pelem->mbr;
 	pFSMRSTOutputGenerator pfsmrstog = (pFSMRSTOutputGenerator) data;
 
-	                    ;
-	fprintf(FOUT(pfsmrstog)
-			, "* :doc:`%s`\n"
-			, pmi->name->name
-			);
+	if (!(PMI(pfsmrstog)->modFlags & mfTranslatorImplementing))
+	{
+		fprintf(FOUT(pfsmrstog)
+				, "* :doc:`%s`\n"
+				, pmi->name->name
+			   );
+	}
 
 	return false;
 }

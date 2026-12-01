@@ -204,11 +204,6 @@ These actions are taken in response to this event:
 command
 ~~~~~~~
 
-These sub-machines share this event:
-
-* :doc:`commands`
-
-
 This event has data.
 
 Translator: grab_command.
@@ -231,11 +226,6 @@ This event is handled identically in 1 states.
 
 
 
-These sub-machines share this event:
-
-* :doc:`ble`
-
-
 These states handle this event:
 
 * :ref:`waiting <communicator.waiting>`
@@ -254,11 +244,6 @@ These actions are taken in response to this event:
 
 ble_comm
 ~~~~~~~~
-
-These sub-machines share this event:
-
-* :doc:`ble`
-
 
 This event has data.
 
@@ -290,43 +275,20 @@ These sub-machines share this event:
 peer_connected
 ~~~~~~~~~~~~~~
 
-These sub-machines share this event:
-
-* :doc:`steady_state`
-* :doc:`first_connection`
-
-
 .. _communicator.start_auth1:
 
 start_auth1
 ~~~~~~~~~~~
-
-These sub-machines share this event:
-
-* :doc:`first_connection`
-* :doc:`auth1`
-
 
 .. _communicator.auth1_gatt:
 
 auth1_gatt
 ~~~~~~~~~~
 
-These sub-machines share this event:
-
-* :doc:`first_connection`
-* :doc:`auth1`
-
-
 .. _communicator.auth1_complete:
 
 auth1_complete
 ~~~~~~~~~~~~~~
-
-These sub-machines share this event:
-
-* :doc:`first_connection`
-
 
 .. _communicator.start_auth2:
 
@@ -356,12 +318,6 @@ These sub-machines share this event:
 
 auth2_complete
 ~~~~~~~~~~~~~~
-
-These sub-machines share this event:
-
-* :doc:`steady_state`
-* :doc:`first_connection`
-
 
 .. _communicator.start_sync:
 
@@ -420,11 +376,6 @@ No actions are taken in response to this event.
 
 comm_window_starting
 ~~~~~~~~~~~~~~~~~~~~
-
-These sub-machines share this event:
-
-* :doc:`auth2`
-
 
 States
 -------
