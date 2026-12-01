@@ -1,5 +1,5 @@
 /**
-	This sub-machine parses incomming commands.
+	This sub-machine parses incoming commands.
 
 	Legal commands:
 	

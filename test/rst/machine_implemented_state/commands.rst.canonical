@@ -7,7 +7,7 @@
 commands
 ========
 
-This sub-machine parses incomming commands.
+This sub-machine parses incoming commands.
 
 Legal commands:
 0: peer id : 4 ASCII 
