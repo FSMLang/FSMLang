@@ -460,13 +460,13 @@ static bool add_to_action_array(pLIST_ELEMENT pelem, void *data)
 		  else
 		  {
 			  copy_list_unique_with_exception(psd->poutbound_transitions
-											  , transition->transition_fn_returns_decl
+											  , transition->type_data.transition_fn_data.returns_decl
 											  , pstate
 											  );
 
-			  if (transition->transition_fn_returns_decl)
+			  if (transition->type_data.transition_fn_data.returns_decl)
 			  {
-				  iterate_list(transition->transition_fn_returns_decl
+				  iterate_list(transition->type_data.transition_fn_data.returns_decl
 							   , add_inbound_state_wrapper
 							   , pstate
 							   );
@@ -1843,6 +1843,27 @@ bool find_machine_implemented_states(pLIST_ELEMENT pelem, void *data)
     return ((pstate->type_data.state_data.state_flags & sfImplementedBySubMachine) == sfImplementedBySubMachine);
 }
 
+bool find_legitimate_sharer(pLIST_ELEMENT pelem, void *data)
+{
+	pMACHINE_INFO    pmi    = (pMACHINE_INFO) pelem->mbr;
+	pITERATOR_HELPER pih    = (pITERATOR_HELPER) data;
+	pID_INFO         pevent = pih->pid;
+	pEVENT_DATA      ped    = &pevent->type_data.event_data;
+
+	FSMLANG_DEVELOP_PRINTF(pih->fout, "/* FSMLANG_DEVELOP: %s; machine: %s */\n", __func__, pmi->name->name);
+
+	return (
+			FDPC(pih->fout, (pmi != pih->pmi))
+			&& (FDPC(pih->fout, !(pmi->modFlags & mfStateImplementing)))
+			&& (FDPC(pih->fout, !(pmi->modFlags & mfTranslatorImplementing))
+				|| (FDPC(pih->fout, !ped->puser_event_data)
+					|| FDPC(pih->fout, !ped->puser_event_data->translator)
+					|| FDPC(pih->fout, (ped->puser_event_data->translator->type_data.translator_data.implementingMachine->type_data.machine_pid_data.pmi != pmi))
+					)
+				)
+			);
+}
+
 #ifdef PARSER_DEBUG
 
 typedef struct _debug_list_helper_ DEBUG_LIST_HELPER, *pDEBUG_LIST_HELPER;
@@ -2103,13 +2124,13 @@ static bool print_transition_info(pLIST_ELEMENT pelem, void *data)
 
    if (
 	   (ptransition->type == TRANSITION_FN)
-	   && (ptransition->transition_fn_returns_decl)
+	   && (ptransition->type_data.transition_fn_data.returns_decl)
 	   )
    {
        fprintf(phelper->fout,"\t\twhich returns\n");
        phelper->indenture = "\t\t\t";
        phelper->nullName  = "";
-       iterate_list(ptransition->transition_fn_returns_decl
+       iterate_list(ptransition->type_data.transition_fn_data.returns_decl
 					, print_pid_name
 					, phelper
 					);

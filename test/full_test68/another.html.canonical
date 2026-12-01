@@ -44,7 +44,7 @@
 		<th class=stateName>s1</th>
 		<td class=action>a1<br/>shares event with:
 	<ul class="return_decl">
-<li>anotherSubMachine1</li>
+<li><a href="anotherSubMachine1.html" target="FSMLang-anotherSubMachine1">anotherSubMachine1</a></li>
 </ul>
 <br/><b>transition</b> : s1</td>
 		<td class=noAction>noAction<br/><b>guard</b> : transitionFn1<br/>returns:
@@ -65,7 +65,7 @@
 		<th class=stateName>s2</th>
 		<td class=action>a2<br/>shares event with:
 	<ul class="return_decl">
-<li>anotherSubMachine1</li>
+<li><a href="anotherSubMachine1.html" target="FSMLang-anotherSubMachine1">anotherSubMachine1</a></li>
 </ul>
 <br/><b>guard</b> : transitionFn<br/>returns:
 	<ul class="return_decl">
@@ -93,7 +93,7 @@
 		<th class=stateName>s3</th>
 		<td class=action>a2<br/>shares event with:
 	<ul class="return_decl">
-<li>anotherSubMachine1</li>
+<li><a href="anotherSubMachine1.html" target="FSMLang-anotherSubMachine1">anotherSubMachine1</a></li>
 </ul>
 <br/><b>guard</b> : transitionFn<br/>returns:
 	<ul class="return_decl">
@@ -140,7 +140,7 @@
 <td class="label">e1</td>
 <td>
 <p>This event is shared with:</p><ul class="return_decl">
-<li>anotherSubMachine1</li>
+<li><a href="anotherSubMachine1.html" target="FSMLang-anotherSubMachine1">anotherSubMachine1</a></li>
 </ul>
 <p>Handled In 3 of 3 (100 %) States:</p>
 	<ul>
@@ -289,7 +289,7 @@
 <td class="label">a1</td>
 <td>
 
-<br/><br/>Shares event to:<ul class="return_decl"><li>anotherSubMachine1</li>
+<br/><br/>Shares event to:<ul class="return_decl"><li><a href="anotherSubMachine1.html" target="FSMLang-anotherSubMachine1">anotherSubMachine1</a></li>
 </ul>
 <p>Matrices:</p>
 	<ul>
@@ -300,7 +300,7 @@
 <td class="label">a2</td>
 <td>
 
-<br/><br/>Shares event to:<ul class="return_decl"><li>anotherSubMachine1</li>
+<br/><br/>Shares event to:<ul class="return_decl"><li><a href="anotherSubMachine1.html" target="FSMLang-anotherSubMachine1">anotherSubMachine1</a></li>
 </ul>
 <p>Matrices:</p>
 	<ul>

@@ -2551,7 +2551,7 @@ static bool define_shared_event_lists(pLIST_ELEMENT pelem, void *data)
 
 	pich->ih.pid   = pevent;
 	if (ped->psharing_sub_machines
-		&& iterate_list(ped->psharing_sub_machines, find_legitimate_sharer, pich)
+		&& iterate_list(ped->psharing_sub_machines, find_legitimate_sharer, &pich->ih)
 	   )
 	{
 		pich->pcmd->shared_event_str_count++;
@@ -2718,11 +2718,11 @@ bool declare_transition_fn_ars(pLIST_ELEMENT pelem, void *data)
 	{
 		print_doc_cmnt_as_doxygen_block(pcmd->hFile
 										, ptransition->docCmnt
-										, ptransition->transition_fn_returns_decl == NULL
+										, ptransition->type_data.transition_fn_data.returns_decl == NULL
 									   );
-		if (ptransition->transition_fn_returns_decl)
+		if (ptransition->type_data.transition_fn_data.returns_decl)
 		{
-			iterate_list(ptransition->transition_fn_returns_decl
+			iterate_list(ptransition->type_data.transition_fn_data.returns_decl
 						 , print_doxygen_return_statement
 						 , pich
 						);
@@ -2746,11 +2746,11 @@ bool declare_state_only_transition_functions_ars(pLIST_ELEMENT pelem, void *data
 	{
 		print_doc_cmnt_as_doxygen_block(pich->pcmd->hFile
 										, ptransition->docCmnt
-										, ptransition->transition_fn_returns_decl == NULL
+										, ptransition->type_data.transition_fn_data.returns_decl == NULL
 									   );
-		if (ptransition->transition_fn_returns_decl)
+		if (ptransition->type_data.transition_fn_data.returns_decl)
 		{
-			iterate_list(ptransition->transition_fn_returns_decl
+			iterate_list(ptransition->type_data.transition_fn_data.returns_decl
 						 , print_doxygen_return_statement
 						 , pich
 						);
@@ -2806,12 +2806,12 @@ bool declare_transition_fn_are(pLIST_ELEMENT pelem, void *data)
 	{
 		print_doc_cmnt_as_doxygen_block(pcmd->hFile
 										, ptransition->docCmnt
-										, ptransition->transition_fn_returns_decl == NULL
+										, ptransition->type_data.transition_fn_data.returns_decl == NULL
 									   );
 
-		if (ptransition->transition_fn_returns_decl)
+		if (ptransition->type_data.transition_fn_data.returns_decl)
 		{
-			iterate_list(ptransition->transition_fn_returns_decl
+			iterate_list(ptransition->type_data.transition_fn_data.returns_decl
 						 , print_doxygen_return_statement
 						 , pich
 						);
@@ -3986,7 +3986,7 @@ bool define_weak_action_function(pLIST_ELEMENT pelem, void *data)
 		/* and, that event will have a list of sharing machines */
 		pich->ih.pid = pevent;
 		if (ped->psharing_sub_machines
-			&& iterate_list(ped->psharing_sub_machines, find_legitimate_sharer, pich)
+			&& iterate_list(ped->psharing_sub_machines, find_legitimate_sharer, &pich->ih)
 		   )
 		{
 			fprintf(pich->ih.fout
@@ -4051,7 +4051,7 @@ bool define_event_passing_actions(pLIST_ELEMENT pelem, void *data)
 							   );
 		/* and, that event will have a list of sharing machines */
 		if (ped->psharing_sub_machines
-			&& iterate_list(ped->psharing_sub_machines, find_legitimate_sharer, pich)
+			&& iterate_list(ped->psharing_sub_machines, find_legitimate_sharer, &pich->ih)
 		   )
 		{
 			fprintf(pich->pcmd->cFile
@@ -4091,7 +4091,7 @@ bool define_event_passing_actions(pLIST_ELEMENT pelem, void *data)
 				 // We're now looking at the parent event
 				 && (pich->ih.pid = ped->parent_event, true)
 				 && (pich->ih.pmi->modFlags & mfStateImplementing)
-				 && iterate_list(ped->parent_event->type_data.event_data.psharing_sub_machines, find_legitimate_sharer, pich)
+				 && iterate_list(ped->parent_event->type_data.event_data.psharing_sub_machines, find_legitimate_sharer, &pich->ih)
 				 )
 		{
 			fprintf(pich->pcmd->cFile
@@ -4380,7 +4380,7 @@ static bool declare_shared_event_lists(pLIST_ELEMENT pelem, void *data)
 
 	pich->ih.pid = pevent;
 	if (ped->psharing_sub_machines
-		&& iterate_list(ped->psharing_sub_machines, find_legitimate_sharer, pich)
+		&& iterate_list(ped->psharing_sub_machines, find_legitimate_sharer, &pich->ih)
 	   )
 	{
 
