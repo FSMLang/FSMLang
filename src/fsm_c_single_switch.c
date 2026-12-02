@@ -120,7 +120,7 @@ static void chooseWorkerFunctions(pFSMCSwitchOutputGenerator pfsmcswog)
 	{
 	case 0: // actions return events
 		pfsmcog->wfsm = pfsmcog->pcmd->pmi->parent
-			            ? writeSingleSwitchSubFSMLoop
+			            ? writeOriginalSwitchSubFSMLoopAre
 			            : writeOriginalSwitchFSMLoopAre
 			            ;
 		pfsmcog->cfsmliw = pfsmcog->pcmd->pmi->parent
@@ -1047,6 +1047,13 @@ static void defineCSingleSwitchSubMachineFSM(pFSMCOutputGenerator pfsmcog)
    {
        fprintf(pcmd->cFile, "\n\tFSM_ENTRY(pfsm);\n\n");
    }
+
+   set_local_sub_machine_fsm_fn_event_vars(pcmd);
+
+   fprintf(pcmd->cFile
+		   , "\t%s s = pfsm->state;\n"
+		   , stateType(pcmd)
+		  );
 
    writeFSMLoop(pfsmcog);
 
