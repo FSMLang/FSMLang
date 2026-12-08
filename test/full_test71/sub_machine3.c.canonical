@@ -78,11 +78,7 @@ if ((EVENT_IS_NOT_EXCLUDED_FROM_LOG(e))
 		/* This is read-only data to facilitate error reporting in action functions */
 		pfsm->event = e;
 
-	if (((e >= THIS(firstEvent)) && (e < THIS(noEvent)))
-	   )
-		{
 		e = (*(*pfsm->statesArray)[pfsm->state])(pfsm,e);
-	}
 
 	}
 

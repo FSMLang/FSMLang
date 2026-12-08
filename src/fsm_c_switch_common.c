@@ -34,6 +34,8 @@
 */
 #include "fsm_c_switch_common.h"
 #include "ancestry.h"
+#include "fsm_c_utils.h"
+
 #if defined (CYGWIN) || defined (LINUX)
 	#include <stdio.h>
 	#include <ctype.h>
@@ -417,6 +419,7 @@ void writeOriginalSwitchSubFSMLoopAre(pFSMCOutputGenerator pfsmcog)
 {
 	pCMachineData pcmd = pfsmcog->pcmd;
 	pMACHINE_INFO pmi  = pcmd->pmi;
+	char          *tab = pmi->machine_list ? "\t\t" : "";
 
 	if (pmi->modFlags & ARTIFACTS_IMPLEMENTING_FLAGS)
 	{
@@ -448,12 +451,19 @@ void writeOriginalSwitchSubFSMLoopAre(pFSMCOutputGenerator pfsmcog)
            , (pmi->modFlags & mfActionsReturnVoid) ? "event" : "e"
            );
 
-   writeCFSMLoopInnards("");
+   if (pmi->machine_list)
+   {
+	   fprintf(pcmd->cFile
+			   , "\t\tif ((e >= THIS(firstEvent)) && (e < THIS(noEvent)))\n\t\t{\n"
+			   );
+   }
+
+   writeCFSMLoopInnards(tab);
 
    if (pmi->machine_list)
    {
        fprintf(pcmd->cFile
-               , "\n\t\tif ((e > THIS(noEvent))\n\t\t\t&& (e < THIS(lastEvent)))\n\t\t{\n\t\t\te ="
+               , "\n\t\t}\n\t\telse if ((e > THIS(noEvent)) && (e < THIS(lastEvent)))\n\t\t{\n\t\t\te ="
               );
 
        if (pmi->submachine_inhibitor_count)
@@ -501,6 +511,7 @@ void writeOriginalSwitchSubFSMLoopArv(pFSMCOutputGenerator pfsmcog)
 {
    pCMachineData pcmd = pfsmcog->pcmd;
    pMACHINE_INFO pmi  = pcmd->pmi;
+   char *tab          = pmi->has_single_pai_events ? "\t" : "";
 
    FSMLANG_DEVELOP_PRINTF(pfsmcog->pcmd->cFile, "/* FSMLANG_DEVELOP: %s */\n", __func__);
 
@@ -514,18 +525,39 @@ void writeOriginalSwitchSubFSMLoopArv(pFSMCOutputGenerator pfsmcog)
            , "\tpfsm->event = event;\n\n"
            );
 
-   fprintf(pcmd->cFile
-		  , "\tif ((event >= THIS(firstEvent)) && (event < THIS(noEvent)))\n\t{\n"
-		  );
+   if (pmi->machine_list)
+   {
+	   fprintf(pcmd->cFile
+			   , "%s\tif (((%s >= THIS(firstEvent)) && (%s < THIS(noEvent)))\n"
+			   , tab
+			   , pmi->modFlags & ACTIONS_RETURN_FLAGS ? "event" : "e"
+			   , pmi->modFlags & ACTIONS_RETURN_FLAGS ? "event" : "e"
+			   );
+
+	   if (pmi->modFlags & ARTIFACTS_IMPLEMENTING_FLAGS)
+	   {
+		   print_ancestor_event_conditional(pcmd->cFile
+											, pcmd
+											, tab
+											, pmi->modFlags & ACTIONS_RETURN_FLAGS
+											  ? "event"
+											  : "e"
+											);
+	   }
+
+	   fprintf(pcmd->cFile
+			   , "%s\t   )\n\t\t{\n"
+			   , tab
+			   );
+
+   }
 
    writeCFSMLoopInnards("");
-
-   fprintf(pcmd->cFile, "\t}\n");
 
    if (pmi->machine_list)
    {
        fprintf(pcmd->cFile
-               , "\n\telse if ((event > THIS(noEvent))\n\t\t&& (event < THIS(lastEvent)))\n\t{\n\t\t"
+               , "\t}\n\telse if ((event > THIS(noEvent))\n\t\t&& (event < THIS(lastEvent)))\n\t{\n\t\t"
               );
 
 	   fprintf(pcmd->cFile

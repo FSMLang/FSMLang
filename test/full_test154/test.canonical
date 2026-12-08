@@ -94,6 +94,7 @@ communicator_first_connection_share_parent_auth1_gatt
 auth1[0]: event: auth1_gatt; state: step1
 communicator_auth1_send_step2
 auth1: end state: step2
+first_connection[0]: event: noEvent; state: auth1
 first_connection: end state: auth1
 communicator: end state: first_time_connect
 !test input: [e.event_data.ble_comm_data.ble_e.type = ble_gatt_message]
@@ -109,8 +110,6 @@ communicator_first_connection_share_parent_auth1_gatt
 auth1[0]: event: auth1_gatt; state: step2
 communicator_auth1_report_auth1_complete
 auth1: end state: done
-first_connection: end state: auth1
-communicator[0]: event: auth1_complete; state: first_time_connect
 first_connection[0]: event: auth1_complete; state: auth1
 communicator_first_connection_act_start_auth2
 auth2[0]: event: start_auth2; state: active
@@ -131,6 +130,7 @@ communicator_first_connection_share_parent_auth2_gatt
 auth2[0]: event: auth2_gatt; state: step1
 communicator_auth2_send_step2
 auth2: end state: step2
+first_connection[0]: event: noEvent; state: auth2
 first_connection: end state: auth2
 communicator: end state: first_time_connect
 !test input: [e.event_data.ble_comm_data.ble_e.type = ble_gatt_message]
@@ -146,8 +146,6 @@ communicator_first_connection_share_parent_auth2_gatt
 auth2[0]: event: auth2_gatt; state: step2
 communicator_auth2_report_auth2_complete
 auth2: end state: done
-first_connection: end state: auth2
-communicator[0]: event: auth2_complete; state: first_time_connect
 first_connection[0]: event: auth2_complete; state: auth2
 communicator_first_connection_start_data_sync
 sync[0]: event: start_sync; state: active
@@ -168,6 +166,7 @@ communicator_first_connection_share_parent_sync_gatt
 sync[0]: event: sync_gatt; state: step1
 communicator_sync_send_step2
 sync: end state: step2
+first_connection[0]: event: noEvent; state: data_sync
 first_connection: end state: data_sync
 communicator: end state: first_time_connect
 !test input: [e.event_data.ble_comm_data.ble_e.type = ble_gatt_message]
@@ -183,6 +182,7 @@ communicator_first_connection_share_parent_sync_gatt
 sync[0]: event: sync_gatt; state: step2
 communicator_sync_send_step3
 sync: end state: step3
+first_connection[0]: event: noEvent; state: data_sync
 first_connection: end state: data_sync
 communicator: end state: first_time_connect
 !test input: [e.event_data.ble_comm_data.ble_e.type = ble_gatt_message]
@@ -198,6 +198,7 @@ communicator_first_connection_share_parent_sync_gatt
 sync[0]: event: sync_gatt; state: step3
 communicator_sync_send_step4
 sync: end state: step4
+first_connection[0]: event: noEvent; state: data_sync
 first_connection: end state: data_sync
 communicator: end state: first_time_connect
 !test input: [e.event_data.ble_comm_data.ble_e.type = ble_gatt_message]
@@ -213,16 +214,14 @@ communicator_first_connection_share_parent_sync_gatt
 sync[0]: event: sync_gatt; state: step4
 communicator_sync_report_sync_complete
 sync: end state: done
-first_connection: end state: data_sync
-communicator[0]: event: peer_data_synced; state: first_time_connect
 first_connection[0]: event: peer_data_synced; state: data_sync
 communicator_first_connection_report_done
 first_connection: end state: done
+communicator[0]: event: peer_data_synced; state: first_time_connect
+first_connection[0]: event: peer_data_synced; state: done
+communicator_first_connection_noAction
+first_connection: end state: done
 steady_state[0]: event: activate; state: initial
-communicator_steady_state_noAction
-steady_state: end state: waiting
-communicator[0]: event: peer_data_synced; state: connected_to_peer
-steady_state[0]: event: peer_data_synced; state: waiting
 communicator_steady_state_noAction
 steady_state: end state: waiting
 communicator: end state: connected_to_peer
@@ -340,8 +339,6 @@ communicator_ble_look_for_peer
 ble[1]: event: connection; state: waiting_for_connection_window
 communicator_ble_report_connection
 ble: end state: waiting_for_connection_window
-first_connection: end state: waiting
-communicator[1]: event: peer_connected; state: first_time_connect
 first_connection[1]: event: peer_connected; state: waiting
 communicator_first_connection_act_start_auth1
 auth1[1]: event: start_auth1; state: active
@@ -363,6 +360,7 @@ communicator_first_connection_share_parent_auth1_gatt
 auth1[1]: event: auth1_gatt; state: step1
 communicator_auth1_send_step2
 auth1: end state: step2
+first_connection[1]: event: noEvent; state: auth1
 first_connection: end state: auth1
 communicator: end state: first_time_connect
 !test input: [e.event_data.ble_comm_data.ble_e.data.gatt_msg.characteristic = AUTH1_GATT]
@@ -377,8 +375,6 @@ communicator_first_connection_share_parent_auth1_gatt
 auth1[1]: event: auth1_gatt; state: step2
 communicator_auth1_report_auth1_complete
 auth1: end state: done
-first_connection: end state: auth1
-communicator[1]: event: auth1_complete; state: first_time_connect
 first_connection[1]: event: auth1_complete; state: auth1
 communicator_first_connection_act_start_auth2
 auth2[1]: event: start_auth2; state: active
@@ -398,6 +394,7 @@ communicator_first_connection_share_parent_auth2_gatt
 auth2[1]: event: auth2_gatt; state: step1
 communicator_auth2_send_step2
 auth2: end state: step2
+first_connection[1]: event: noEvent; state: auth2
 first_connection: end state: auth2
 communicator: end state: first_time_connect
 !test input: [e.event_data.ble_comm_data.ble_e.type = ble_gatt_message]
@@ -413,8 +410,6 @@ communicator_first_connection_share_parent_auth2_gatt
 auth2[1]: event: auth2_gatt; state: step2
 communicator_auth2_report_auth2_complete
 auth2: end state: done
-first_connection: end state: auth2
-communicator[1]: event: auth2_complete; state: first_time_connect
 first_connection[1]: event: auth2_complete; state: auth2
 communicator_first_connection_start_data_sync
 sync[1]: event: start_sync; state: active
@@ -434,6 +429,7 @@ communicator_first_connection_share_parent_sync_gatt
 sync[1]: event: sync_gatt; state: step1
 communicator_sync_send_step2
 sync: end state: step2
+first_connection[1]: event: noEvent; state: data_sync
 first_connection: end state: data_sync
 communicator: end state: first_time_connect
 !test input: [e.event_data.ble_comm_data.ble_e.data.gatt_msg.characteristic = SYNC_GATT]
@@ -448,6 +444,7 @@ communicator_first_connection_share_parent_sync_gatt
 sync[1]: event: sync_gatt; state: step2
 communicator_sync_send_step3
 sync: end state: step3
+first_connection[1]: event: noEvent; state: data_sync
 first_connection: end state: data_sync
 communicator: end state: first_time_connect
 !test input: [e.event_data.ble_comm_data.ble_e.data.gatt_msg.characteristic = SYNC_GATT]
@@ -462,6 +459,7 @@ communicator_first_connection_share_parent_sync_gatt
 sync[1]: event: sync_gatt; state: step3
 communicator_sync_send_step4
 sync: end state: step4
+first_connection[1]: event: noEvent; state: data_sync
 first_connection: end state: data_sync
 communicator: end state: first_time_connect
 !test input: [e.event_data.ble_comm_data.ble_e.data.gatt_msg.characteristic = SYNC_GATT]
@@ -476,16 +474,14 @@ communicator_first_connection_share_parent_sync_gatt
 sync[1]: event: sync_gatt; state: step4
 communicator_sync_report_sync_complete
 sync: end state: done
-first_connection: end state: data_sync
-communicator[1]: event: peer_data_synced; state: first_time_connect
 first_connection[1]: event: peer_data_synced; state: data_sync
 communicator_first_connection_report_done
 first_connection: end state: done
+communicator[1]: event: peer_data_synced; state: first_time_connect
+first_connection[1]: event: peer_data_synced; state: done
+communicator_first_connection_noAction
+first_connection: end state: done
 steady_state[1]: event: activate; state: initial
-communicator_steady_state_noAction
-steady_state: end state: waiting
-communicator[1]: event: peer_data_synced; state: connected_to_peer
-steady_state[1]: event: peer_data_synced; state: waiting
 communicator_steady_state_noAction
 steady_state: end state: waiting
 communicator: end state: connected_to_peer
@@ -533,6 +529,7 @@ communicator_steady_state_share_parent_auth2_gatt
 auth2[0]: event: auth2_gatt; state: step1
 communicator_auth2_send_step2
 auth2: end state: step2
+steady_state[0]: event: noEvent; state: auth2
 steady_state: end state: auth2
 communicator: end state: connected_to_peer
 !test input: [e.event_data.ble_comm_data.ble_e.data.gatt_msg.characteristic = AUTH2_GATT]
@@ -547,8 +544,6 @@ communicator_steady_state_share_parent_auth2_gatt
 auth2[0]: event: auth2_gatt; state: step2
 communicator_auth2_report_auth2_complete
 auth2: end state: done
-steady_state: end state: auth2
-communicator[0]: event: auth2_complete; state: connected_to_peer
 steady_state[0]: event: auth2_complete; state: auth2
 communicator_steady_state_start_data_sync
 sync[0]: event: start_sync; state: done
@@ -568,6 +563,7 @@ communicator_steady_state_share_parent_sync_gatt
 sync[0]: event: sync_gatt; state: step3
 communicator_sync_send_step4
 sync: end state: step4
+steady_state[0]: event: noEvent; state: data_sync
 steady_state: end state: data_sync
 communicator: end state: connected_to_peer
 !test input: [e.event_data.ble_comm_data.ble_e.data.gatt_msg.characteristic = SYNC_GATT]
@@ -582,8 +578,6 @@ communicator_steady_state_share_parent_sync_gatt
 sync[0]: event: sync_gatt; state: step4
 communicator_sync_report_sync_complete
 sync: end state: done
-steady_state: end state: data_sync
-communicator[0]: event: peer_data_synced; state: connected_to_peer
 steady_state[0]: event: peer_data_synced; state: data_sync
 communicator_steady_state_report_done
 steady_state: end state: waiting
@@ -627,6 +621,7 @@ communicator_steady_state_share_parent_auth2_gatt
 auth2[0]: event: auth2_gatt; state: step1
 communicator_auth2_send_step2
 auth2: end state: step2
+steady_state[0]: event: noEvent; state: auth2
 steady_state: end state: auth2
 communicator: end state: connected_to_peer
 !test input: [e.event_data.ble_comm_data.ble_e.data.gatt_msg.characteristic = AUTH2_GATT]
@@ -641,8 +636,6 @@ communicator_steady_state_share_parent_auth2_gatt
 auth2[0]: event: auth2_gatt; state: step2
 communicator_auth2_report_auth2_complete
 auth2: end state: done
-steady_state: end state: auth2
-communicator[0]: event: auth2_complete; state: connected_to_peer
 steady_state[0]: event: auth2_complete; state: auth2
 communicator_steady_state_start_data_sync
 sync[0]: event: start_sync; state: done
@@ -662,6 +655,7 @@ communicator_steady_state_share_parent_sync_gatt
 sync[0]: event: sync_gatt; state: step3
 communicator_sync_send_step4
 sync: end state: step4
+steady_state[0]: event: noEvent; state: data_sync
 steady_state: end state: data_sync
 communicator: end state: connected_to_peer
 !test input: [e.event_data.ble_comm_data.ble_e.data.gatt_msg.characteristic = SYNC_GATT]
@@ -676,8 +670,6 @@ communicator_steady_state_share_parent_sync_gatt
 sync[0]: event: sync_gatt; state: step4
 communicator_sync_report_sync_complete
 sync: end state: done
-steady_state: end state: data_sync
-communicator[0]: event: peer_data_synced; state: connected_to_peer
 steady_state[0]: event: peer_data_synced; state: data_sync
 communicator_steady_state_report_done
 steady_state: end state: waiting
