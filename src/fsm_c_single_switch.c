@@ -58,7 +58,6 @@ static void writeCSingleSwitchSubMachine(pFSMOutputGenerator,pMACHINE_INFO);
 static void writeCSingleSwitchMachineInternal(pFSMCSwitchOutputGenerator);
 static void writeCSingleSwitchSubMachineInternal(pFSMCSwitchOutputGenerator);
 static void chooseWorkerFunctions(pFSMCSwitchOutputGenerator);
-static void writeSingleSwitchSubFSMLoop(pFSMCOutputGenerator);
 static void writeSingleSwitchFSMLoopInnardsAre(pFSMCOutputGenerator,char*);
 static void writeSingleSwitchFSMLoopInnardsArv(pFSMCOutputGenerator,char*);
 static void writeSingleSwitchFSMLoopInnardsArs(pFSMCOutputGenerator,char*);
@@ -122,7 +121,7 @@ static void chooseWorkerFunctions(pFSMCSwitchOutputGenerator pfsmcswog)
 	{
 	case 0: // actions return events
 		pfsmcog->wfsm = pfsmcog->pcmd->pmi->parent
-			            ? writeSingleSwitchSubFSMLoop
+			            ? writeOriginalSwitchSubFSMLoopAre
 			            : writeOriginalSwitchFSMLoopAre
 			            ;
 		pfsmcog->cfsmliw = pfsmcog->pcmd->pmi->parent
@@ -132,7 +131,7 @@ static void chooseWorkerFunctions(pFSMCSwitchOutputGenerator pfsmcswog)
 		break;
 	case mfActionsReturnStates:
 		pfsmcog->wfsm = pfsmcog->pcmd->pmi->parent
-			            ? writeSingleSwitchSubFSMLoop
+			            ? writeOriginalSwitchSubFSMLoopArs
 			            : writeOriginalSwitchFSMLoopArs
 			            ;
 		pfsmcog->cfsmliw = pfsmcog->pcmd->pmi->parent
@@ -142,7 +141,7 @@ static void chooseWorkerFunctions(pFSMCSwitchOutputGenerator pfsmcswog)
 		break;
 	case mfActionsReturnVoid:
 		pfsmcog->wfsm = pfsmcog->pcmd->pmi->parent
-			            ? writeSingleSwitchSubFSMLoop
+			            ? writeOriginalSwitchSubFSMLoopArv
 			            : writeOriginalSwitchFSMLoopArv
 			            ;
 		pfsmcog->cfsmliw = pfsmcog->pcmd->pmi->parent
@@ -1099,6 +1098,16 @@ static void defineCSingleSwitchSubMachineFSM(pFSMCOutputGenerator pfsmcog)
    {
        fprintf(pcmd->cFile, "\n\tFSM_ENTRY(pfsm);\n\n");
    }
+
+   set_local_sub_machine_fsm_fn_event_vars(pcmd);
+
+   fprintf(pcmd->cFile
+		   , "\t%s s = %s;\n\n"
+		   , stateType(pcmd)
+		   , (pmi->modFlags & mfActionsReturnStates)
+		     ? "STATE(noTransition)"
+		     : "pfsm->state"
+		  );
 
    writeFSMLoop(pfsmcog);
 

@@ -2171,7 +2171,7 @@ static void writeSwitchFSMLoopInnards(pFSMCOutputGenerator pfsmcog,char *tabstr)
       else
       {
          fprintf(pcmd->cFile
-                 , "%s\tif ((e = checkWhetherEventIsHandledInAllStates(pfsm,e)) != THIS(noEvent))\n%s{\n"
+                 , "%s\tif ((e = checkWhetherEventIsHandledInAllStates(pfsm,e)) < THIS(noEvent))\n%s{\n"
                  , tabstr
 				 , tabstr
                  );
@@ -2224,46 +2224,33 @@ static void writeSwitchSubFSMLoopInnards(pFSMCOutputGenerator pfsmcog, char *tab
       if (pmi->modFlags & ACTIONS_RETURN_FLAGS)
       {
          fprintf(pcmd->cFile
-                 , "\tif (eventIsNotHandledInAllStates(pfsm,event))\n\t{\n"
+                 , "%s\tif (eventIsNotHandledInAllStates(pfsm,event))\n%s\t{\n"
+				 , tabstr
+				 , tabstr
                  );
       }
       else
       {
          fprintf(pcmd->cFile
-                 , "\tif ((e = checkWhetherEventIsHandledInAllStates(pfsm,e)) != THIS(noEvent))\n\t{\n"
+                 , "%s\tif (((e = checkWhetherEventIsHandledInAllStates(pfsm,e)) < THIS(noEvent) && (e >= THIS(firstEvent)))"
+				 , tabstr
                  );
+		 print_ancestor_event_conditional(pcmd->cFile, pcmd, tab, "e");
+         fprintf(pcmd->cFile
+				 , "%s\t\t)\n%s\t{\n"
+				 , tabstr
+				 , tabstr
+				 );
       }
    }
-
-   fprintf(pcmd->cFile
-           , "%s\tif (((%s >= THIS(firstEvent)) && (%s < THIS(noEvent)))\n"
-		   , tab
-		   , pmi->modFlags & ACTIONS_RETURN_FLAGS ? "event" : "e"
-		   , pmi->modFlags & ACTIONS_RETURN_FLAGS ? "event" : "e"
-           );
-
-   if (pmi->modFlags & ARTIFACTS_IMPLEMENTING_FLAGS)
-   {
-	   print_ancestor_event_conditional(pcmd->cFile
-										, pcmd
-										, tab
-										, pmi->modFlags & ACTIONS_RETURN_FLAGS
-										  ? "event"
-										  : "e"
-										);
-   }
-
-   fprintf(pcmd->cFile
-		   , "%s\t   )\n\t\t{\n"
-		   , tab
-           );
 
    if (pmi->modFlags & ACTIONS_RETURN_FLAGS)
    {
       fprintf(pcmd->cFile
 			   , compact_action_array
-			     ? "%s\t\t(*pfsm->currentState)(pfsm,event);\n"
-			     : "%s\t\t(*(*pfsm->statesArray)[pfsm->state])(pfsm,event);\n"
+			     ? "%s%s\t(*pfsm->currentState)(pfsm,event);\n"
+			     : "%s%s\t(*(*pfsm->statesArray)[pfsm->state])(pfsm,event);\n"
+			  , tabstr
 			  , tab
               );
    }
@@ -2271,21 +2258,18 @@ static void writeSwitchSubFSMLoopInnards(pFSMCOutputGenerator pfsmcog, char *tab
    {
       fprintf(pcmd->cFile
 			  , compact_action_array
-			    ? "%s\t\te = (*pfsm->currentState)(pfsm,e);\n"
-                : "%s\t\te = (*(*pfsm->statesArray)[pfsm->state])(pfsm,e);\n"
+			    ? "%s%s\t\te = (*pfsm->currentState)(pfsm,e);\n"
+                : "%s%s\t\te = (*(*pfsm->statesArray)[pfsm->state])(pfsm,e);\n"
+			  , tabstr
 			  , tab
               );
    }
 
-   fprintf(pcmd->cFile
-           , "%s\t}\n"
-		   , tab
-           );
-
    if (pmi->has_single_pai_events)
    {
 	   fprintf(pcmd->cFile
-			   , "\t}\n"
+			   , "%s\t}\n"
+			   , tabstr
 			   );
    }
 
@@ -2379,6 +2363,17 @@ static bool print_switch_cases_for_events_handled_in_all_states_arev(pLIST_ELEME
 			  , "\t\tcase THIS(%s):\n"
 			  , event->name
 			  );
+
+	  if (ped->shared_with_parent
+		  && (pich->ih.pmi->modFlags & ARTIFACTS_IMPLEMENTING_FLAGS)
+		  )
+	  {
+		  print_ancestor_case_statements(pich->pcmd->cFile
+										 , pich->pcmd
+										 , "\t\t"
+										 , event->name
+										);
+	  }
 
       if (pich->ih.pmi->modFlags & mfActionsReturnVoid)
       {

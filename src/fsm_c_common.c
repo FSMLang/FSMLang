@@ -5248,7 +5248,11 @@ void printFSMSubMachineDebugBlock(pCMachineData pcmd, pMACHINE_INFO pmi, bool al
 				, "    && (%s >= PARENT(firstEvent))\n    && (%s < PARENT(%s))\n   )\n{\n"
 				, event_str
 				, event_str
-				, pmi->parent->parent ? "noEvent" : "numEvents"
+				, pmi->parent->parent
+				  ? "noEvent"
+				  : !(pmi->parent->modFlags & ACTIONS_RETURN_FLAGS)
+				    ? "noEvent"
+				    : "numEvents"
 				);
 
 		fprintf(pcmd->cFile, "\tDBG_PRINTF(\"");

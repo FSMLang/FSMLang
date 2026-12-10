@@ -146,22 +146,43 @@ void print_ancestor_event_conditional(FILE *fout, pCMachineData pcmd, char *inde
 		)
 	{
 		fprintf(fout
-				, "%s   || ((%s >= "
+				, "%s%s   || ("
+				, pcmd_iterator == pcmd ? "\n" : ""
 				, indent
+				);
+
+		/*
+		This conditional protects from -Wtype-limits, which
+		   is given when the enum range makes this test redundant.
+		*/
+		if (pcmd_iterator->parent_pcmd->parent_pcmd
+			&& (pcmd_iterator->pmi->event_list->count > 1)
+			)
+		{
+			fprintf(fout
+					, "(%s >= "
+					, e_str
+				   );
+			print_ancestor_macro(fout, pcmd_iterator);
+			fprintf(fout
+					, "(firstEvent)) && "
+				   );
+		}
+
+		fprintf(fout
+				,"(%s < "
 				, e_str
 				);
 		print_ancestor_macro(fout, pcmd_iterator);
 		fprintf(fout
-				, "(firstEvent)) && ((%s < "
-				, e_str
-				);
-		print_ancestor_macro(fout, pcmd_iterator);
-		fprintf(fout
-				, "(%s))))\n"
-				, (!pcmd_iterator->parent_pcmd->parent_pcmd && !(pcmd->pmi->modFlags & ACTIONS_RETURN_FLAGS))
-				  ? "numEvents"
-				  : "noEvent"
-				);
+				, "(%s)))\n"
+				, (pcmd_iterator->parent_pcmd->parent_pcmd
+				   || (!pcmd_iterator->parent_pcmd->parent_pcmd && !(pcmd->pmi->modFlags & ACTIONS_RETURN_FLAGS))
+				  )
+				  ? "noEvent"
+				  : "numEvents"
+			   );
+
 	}
 }
 
