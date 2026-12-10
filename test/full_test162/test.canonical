@@ -1,6 +1,7 @@
 event: test_fsm_e0; state: test_fsm_s1
 test_fsm_a0
 test_fsm_e1_e2_translator_grab_parent_data_pointer
+test_fsm_e1_e2_translator_noAction
 test_fsm_e1_e2_translator_grab_e1_data
 event: test_fsm_e1_e2_translator_data_arrived; state: test_fsm_e1_e2_translator_s1
 test_fsm_e1_e2_translator_a1

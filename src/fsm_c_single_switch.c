@@ -57,7 +57,6 @@ static void writeCSingleSwitchSubMachine(pFSMOutputGenerator,pMACHINE_INFO);
 static void writeCSingleSwitchMachineInternal(pFSMCSwitchOutputGenerator);
 static void writeCSingleSwitchSubMachineInternal(pFSMCSwitchOutputGenerator);
 static void chooseWorkerFunctions(pFSMCSwitchOutputGenerator);
-static void writeSingleSwitchSubFSMLoop(pFSMCOutputGenerator);
 static void writeSingleSwitchFSMLoopInnardsAre(pFSMCOutputGenerator,char*);
 static void writeSingleSwitchFSMLoopInnardsArv(pFSMCOutputGenerator,char*);
 static void writeSingleSwitchFSMLoopInnardsArs(pFSMCOutputGenerator,char*);
@@ -120,7 +119,7 @@ static void chooseWorkerFunctions(pFSMCSwitchOutputGenerator pfsmcswog)
 	{
 	case 0: // actions return events
 		pfsmcog->wfsm = pfsmcog->pcmd->pmi->parent
-			            ? writeSingleSwitchSubFSMLoop
+			            ? writeOriginalSwitchSubFSMLoopAre
 			            : writeOriginalSwitchFSMLoopAre
 			            ;
 		pfsmcog->cfsmliw = pfsmcog->pcmd->pmi->parent
@@ -130,7 +129,7 @@ static void chooseWorkerFunctions(pFSMCSwitchOutputGenerator pfsmcswog)
 		break;
 	case mfActionsReturnStates:
 		pfsmcog->wfsm = pfsmcog->pcmd->pmi->parent
-			            ? writeSingleSwitchSubFSMLoop
+			            ? writeOriginalSwitchSubFSMLoopArs
 			            : writeOriginalSwitchFSMLoopArs
 			            ;
 		pfsmcog->cfsmliw = pfsmcog->pcmd->pmi->parent
@@ -140,7 +139,7 @@ static void chooseWorkerFunctions(pFSMCSwitchOutputGenerator pfsmcswog)
 		break;
 	case mfActionsReturnVoid:
 		pfsmcog->wfsm = pfsmcog->pcmd->pmi->parent
-			            ? writeSingleSwitchSubFSMLoop
+			            ? writeOriginalSwitchSubFSMLoopArv
 			            : writeOriginalSwitchFSMLoopArv
 			            ;
 		pfsmcog->cfsmliw = pfsmcog->pcmd->pmi->parent
@@ -1048,6 +1047,16 @@ static void defineCSingleSwitchSubMachineFSM(pFSMCOutputGenerator pfsmcog)
        fprintf(pcmd->cFile, "\n\tFSM_ENTRY(pfsm);\n\n");
    }
 
+   set_local_sub_machine_fsm_fn_event_vars(pcmd);
+
+   fprintf(pcmd->cFile
+		   , "\t%s s = %s;\n\n"
+		   , stateType(pcmd)
+		   , (pmi->modFlags & mfActionsReturnStates)
+		     ? "STATE(noTransition)"
+		     : "pfsm->state"
+		  );
+
    writeFSMLoop(pfsmcog);
 
    //The FSM_EXIT invocation is added in the loop writer, since it 
@@ -1057,65 +1066,6 @@ static void defineCSingleSwitchSubMachineFSM(pFSMCOutputGenerator pfsmcog)
            , "\n}\n\n"
           );
 
-}
-
-static void writeSingleSwitchSubFSMLoop(pFSMCOutputGenerator pfsmcog)
-{
-	pCMachineData pcmd = pfsmcog->pcmd;
-	pMACHINE_INFO pmi  = pcmd->pmi;
-
-	FSMLANG_DEVELOP_PRINTF(pcmd->cFile, "/* FSMLANG_DEVELOP: %s */\n", __func__);
-
-	set_local_sub_machine_fsm_fn_event_vars(pcmd);
-
-	fprintf(pcmd->cFile
-			, "\t%s s = pfsm->state;\n"
-			, stateType(pcmd)
-		   );
-
-	fprintf(pcmd->cFile
-			, "\n\t%s ((%s >= THIS(firstEvent))\n\t\t    && (%s < THIS(noEvent))\n\t\t\t)\n\t{\n"
-			, pmi->modFlags & ACTIONS_RETURN_FLAGS ? "if" : "while"
-			, pmi->modFlags & ACTIONS_RETURN_FLAGS ? "event" : "e"
-			, pmi->modFlags & ACTIONS_RETURN_FLAGS ? "event" : "e"
-			);
-
-	printFSMSubMachineDebugBlock(pcmd, pmi, false);
-
-	writeCFSMLoopInnards("\t");
-
-	fprintf(pcmd->cFile
-			, "\t}\n"
-			);
-
-	if (pmi->machine_list)
-	{
-		fprintf(pcmd->cFile
-				, "%s\t%sif ((event > THIS(noEvent))\n\t\t&& (event < THIS(lastEvent)))\n\t{\n\t\t"
-				, pmi->modFlags & ACTIONS_RETURN_FLAGS ? "" : "\n"
-				, pmi->modFlags & ACTIONS_RETURN_FLAGS ? "else " : ""
-			   );
-
-		fprintf(pcmd->cFile
-				, "%sfindAndRunSubMachine(pfsm, event);\n\t}\n"
-				, pmi->submachine_inhibitor_count ? "if (doNotInhibitSubMachines(pfsm->state))\n\t\t\t  " : ""
-				);
-	}
-
-	if (pfsmcog->parent_fsmcog)
-	{
-		if (add_profiling_macros && profile_sub_fsms)
-		{
-			fprintf(pcmd->cFile, "\n\tFSM_EXIT(pfsm);\n\n");
-		}
-	}
-
-	if (!(pmi->modFlags & ACTIONS_RETURN_FLAGS))
-	{
-		fprintf(pcmd->cFile
-				, "\n\treturn (e == THIS(noEvent)) ? PARENT(noEvent) : e;\n"
-				);
-	}
 }
 
 static void setNewState(pFSMCOutputGenerator pfsmcog)
