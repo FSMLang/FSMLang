@@ -4676,7 +4676,6 @@ static bool write_sub_machine_event_data_manager_switch_case(pLIST_ELEMENT pelem
 			   );
 		
 		print_ancestor_case_statements(pich->pcmd->cFile, pich->pcmd, "\t", pevent->name);
-
 		char *param_name;
 		if (pich->ih.pmi->translators_implemented_by_machine)
 		{
