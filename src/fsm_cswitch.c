@@ -2224,7 +2224,8 @@ static void writeSwitchSubFSMLoopInnards(pFSMCOutputGenerator pfsmcog, char *tab
       if (pmi->modFlags & ACTIONS_RETURN_FLAGS)
       {
          fprintf(pcmd->cFile
-                 , "%s\tif (eventIsNotHandledInAllStates(pfsm,event))\n\t{\n"
+                 , "%s\tif (eventIsNotHandledInAllStates(pfsm,event))\n%s\t{\n"
+				 , tabstr
 				 , tabstr
                  );
       }
