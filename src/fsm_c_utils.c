@@ -247,7 +247,7 @@ char* machine_event_data_type(pCMachineData pcmd)
 
 /**
  * Select certain output strings from the source machine to be
- * used in the destination machine.i
+ * used in the destination machine.
  *
  * It is expected that the source is the parent of the
  * destination.
