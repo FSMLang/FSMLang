@@ -404,6 +404,7 @@ struct _machine_info_ {
   unsigned      parent_event_reference_count;
   unsigned      data_translator_count;
   unsigned      translators_implemented_by_machine;
+  unsigned      translators_implemented_exclusively_by_machine;
   unsigned      data_block_count;
   unsigned      submachine_inhibitor_count;
   unsigned      submachines_wanting_parent_data_count;
@@ -480,7 +481,7 @@ void count_states_with_one_event(pLIST,unsigned*);
 void count_states_with_no_way_in(pLIST,unsigned*);
 void count_states_with_no_way_out(pLIST,unsigned*);
 void count_states_implemented_by_machine(pLIST,unsigned*);
-void count_translators_implemented_by_machine(pLIST,unsigned*);
+void count_translators_implemented_by_machine(pLIST,unsigned*,unsigned*);
 void count_events_with_zero_handlers(pLIST,unsigned*);
 void count_events_with_one_handler(pLIST,unsigned*);
 void compute_event_and_state_density_pct(pMACHINE_INFO);
@@ -552,6 +553,8 @@ extern int                  find_on_sub_machine_depth;
 extern bool                 find_on_top_level_machine_data;
 extern bool                 find_on_event_data;
 extern bool                 use_sphinx_scrollable_ext;
+extern bool                 find_on_machine_implemented_translators;
+extern bool                 find_on_exclusively_machine_implemented_translators;
 
 #define LOOKUP	0	/* default - not defined in the parser */
 

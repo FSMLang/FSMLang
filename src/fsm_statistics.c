@@ -43,10 +43,12 @@
 
 #define name_separator(A) ((A)->first ? "" : ", ")
 
-bool print_action_array             = false;
-int  find_on_sub_machine_depth      = -1;
-bool find_on_top_level_machine_data = false;
-bool find_on_event_data             = false;
+bool print_action_array                                  = false;
+int  find_on_sub_machine_depth                           = -1;
+bool find_on_top_level_machine_data                      = false;
+bool find_on_event_data                                  = false;
+bool find_on_machine_implemented_translators             = false;
+bool find_on_exclusively_machine_implemented_translators = false;
 
 static int  initMachineStatisticsWriter(pFSMOutputGenerator,char*);
 static void writeMachineStatistics(pFSMOutputGenerator,pMACHINE_INFO);
@@ -62,6 +64,10 @@ static bool write_action_array_pointers(pLIST_ELEMENT,void*);
 static void do_find_on_sub_machine_depth(pMACHINE_INFO);
 static void do_find_on_top_level_machine_data(pMACHINE_INFO);
 static void do_find_on_event_data(pMACHINE_INFO);
+static void do_find_on_machine_implemented_translators(pMACHINE_INFO);
+static void do_find_on_exclusively_machine_implemented_translators(pMACHINE_INFO);
+static bool find_machine_implemented_translator(pLIST_ELEMENT,void*);
+static bool find_exclusively_machine_implemented_translator(pLIST_ELEMENT,void*);
 
 FSMOutputGenerator MachineStatisticsWriter = {
    initMachineStatisticsWriter
@@ -132,6 +138,14 @@ static void writeMachineStatistics(pFSMOutputGenerator pfsmog, pMACHINE_INFO pmi
    else if (find_on_sub_machine_depth > -1)
    {
 	   do_find_on_sub_machine_depth(pmi);
+   }
+   else if (find_on_machine_implemented_translators)
+   {
+	   do_find_on_machine_implemented_translators(pmi);
+   }
+   else if (find_on_exclusively_machine_implemented_translators)
+   {
+	   do_find_on_exclusively_machine_implemented_translators(pmi);
    }
 
 }
@@ -229,6 +243,11 @@ static bool write_machine_statistics(pLIST_ELEMENT pelem, void *data)
 
    printf("number of data translators implemented by machine: %u\n"
 		  , pmi->translators_implemented_by_machine
+		  );
+   printf("This includes those exclusively implemented by machine.\n");
+
+   printf("number of data translators exclusively implemented by machine: %u\n"
+		  , pmi->translators_implemented_exclusively_by_machine
 		  );
 
    printf("translators return: ");
@@ -608,7 +627,7 @@ static void do_find_on_sub_machine_depth(pMACHINE_INFO pmi)
 /**
  * Print our name iff our top-level machine has data.
  * 
- * @author Steven Stanton (4/1/2026)
+ * @author Steven Stanton (12/10/2026)
  * 
  * @param pmi    Pointer to our machine info.
  *
@@ -628,7 +647,7 @@ static void do_find_on_top_level_machine_data(pMACHINE_INFO pmi)
  * Print our name iff our top-level machine has an event with
  * data.
  * 
- * @author Steven Stanton (4/1/2026)
+ * @author Steven Stanton (12/10/2026)
  * 
  * @param pmi    Pointer to our machine info.
  *
@@ -641,5 +660,69 @@ static void do_find_on_event_data(pMACHINE_INFO pmi)
 			   , inputFileName
 			   );
 	}
+}
+
+/**
+ * Print our name iff our top-level or and sub-machine has a
+ * machine implemented translator
+ * 
+ * @author Steven Stanton (12/10/2026)
+ * 
+ * @param pmi    Pointer to our machine info.
+ *
+ */
+static void do_find_on_machine_implemented_translators(pMACHINE_INFO pmi)
+{
+	if (pmi->translators_implemented_by_machine
+		|| iterate_list(pmi->machine_list
+						, find_machine_implemented_translator
+						, NULL
+						)
+		)
+	{
+		printf("%s.fsm\n"
+			   , inputFileName
+			   );
+	}
+}
+
+/**
+ * Print our name iff our top-level or and sub-machine has
+ * an exclusively machine implemented translator
+ * 
+ * @author Steven Stanton (12/10/2026)
+ * 
+ * @param pmi    Pointer to our machine info.
+ *
+ */
+static void do_find_on_exclusively_machine_implemented_translators(pMACHINE_INFO pmi)
+{
+	if (pmi->translators_implemented_exclusively_by_machine
+		|| iterate_list(pmi->machine_list
+						, find_exclusively_machine_implemented_translator
+						, NULL
+						)
+		)
+	{
+		printf("%s.fsm\n"
+			   , inputFileName
+			   );
+	}
+}
+
+static bool find_machine_implemented_translator(pLIST_ELEMENT pelem, void *data)
+{
+	(void) data;
+	pMACHINE_INFO pmi = (pMACHINE_INFO) pelem->mbr;
+
+	return (pmi->translators_implemented_by_machine > 0);
+}
+
+static bool find_exclusively_machine_implemented_translator(pLIST_ELEMENT pelem, void *data)
+{
+	(void) data;
+	pMACHINE_INFO pmi = (pMACHINE_INFO) pelem->mbr;
+
+	return (pmi->translators_implemented_exclusively_by_machine > 0);
 }
 
