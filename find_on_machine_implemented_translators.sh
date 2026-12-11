@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 
 ##
-## look in full_tests for machines with events having data.
+## Look in full_tests for machines with machine-implemented translators.
 ##
-
 set -euo pipefail
 
 usage() {
