@@ -715,7 +715,15 @@ static bool find_machine_implemented_translator(pLIST_ELEMENT pelem, void *data)
 	(void) data;
 	pMACHINE_INFO pmi = (pMACHINE_INFO) pelem->mbr;
 
-	return (pmi->translators_implemented_by_machine > 0);
+	if (pmi->translators_implemented_by_machine > 0)
+	{
+		return true;
+	}
+
+	return iterate_list(pmi->machine_list
+					, find_machine_implemented_translator
+					, NULL
+					) != NULL;
 }
 
 static bool find_exclusively_machine_implemented_translator(pLIST_ELEMENT pelem, void *data)
