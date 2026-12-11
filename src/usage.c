@@ -801,7 +801,7 @@ fprintf(stdout
 			, list_item_end
 			);
 	fprintf(stdout
-			,"%s--find-on-exclusively machine-implemented-translators=%strue*|false%s%sReturn file name iff the top-level or any sub-machine has exclusively machine implemented translators.%s"
+			,"%s--find-on-exclusively-machine-implemented-translators=%strue*|false%s%sReturn file name iff the top-level or any sub-machine has exclusively machine implemented translators.%s"
 			, item_start
 			, lt
 			, gt
