@@ -49,6 +49,7 @@ void initialize_data_types_array(pCMachineData);
 void destroy_data_types_array(pCMachineData);
 char *event_data_type(pID_INFO,pCMachineData);
 char *machine_event_data_type(pCMachineData);
+void select_output_strings(pCMachineData, pCMachineData);
 
 #endif
 

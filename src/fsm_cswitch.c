@@ -428,40 +428,7 @@ static void writeCSwitchSubMachine(pFSMOutputGenerator pfsmog, pMACHINE_INFO pmi
    pfsmcog->pcmd->pmi = pmi;
 
    /* for sub machines, some output strings are taken from the parent */
-   pfsmcog->pcmd->fsm_fn_event_type       = pfsmcog->parent_fsmcog->pcmd->event_type;
-   pfsmcog->pcmd->event_type              = pfsmcog->parent_fsmcog->pcmd->event_type;
-   if ((pfsmcog->pcmd->pmi->modFlags & ARTIFACTS_IMPLEMENTING_FLAGS)
-	   && (pmi->modFlags & ACTIONS_RETURN_FLAGS)
-	   )
-   {
-
-	   pfsmcog->pcmd->sub_fsm_fn_event_type   = pfsmcog->parent_fsmcog->pcmd->sub_fsm_fn_event_type;
-	   if (!(pmi->modFlags & ACTIONS_RETURN_FLAGS)
-		   && !(pmi->modFlags & mfStateImplementing)
-		   )
-	   {
-		   pfsmcog->pcmd->action_return_type      = pfsmcog->parent_fsmcog->pcmd->action_return_type;
-	   }
-   }
-   else
-   {
-	   if (!(pfsmcog->pcmd->pmi->modFlags & mfActionsReturnStates))
-	   {
-		   pfsmcog->pcmd->action_return_type      = pfsmcog->parent_fsmcog->pcmd->action_return_type;
-	   }
-
-	   if (pmi->parent->modFlags & ARTIFACTS_IMPLEMENTING_FLAGS)
-	   {
-		   pfsmcog->pcmd->sub_fsm_fn_event_type   = pfsmcog->parent_fsmcog->pcmd->sub_fsm_fn_event_type;
-	   }
-	   else
-	   {
-		   pfsmcog->pcmd->sub_fsm_fn_event_type   = pfsmcog->parent_fsmcog->pcmd->sub_fsm_fn_event_type;
-	   }
-
-	   pfsmcog->pcmd->instance_type           = pfsmcog->parent_fsmcog->pcmd->instance_type;
-	   pfsmcog->pcmd->sub_fsm_fn_return_type  = pfsmcog->parent_fsmcog->pcmd->sub_fsm_fn_return_type;
-   }
+   select_output_strings(pfsmcog->pcmd, pfsmcog->parent_fsmcog->pcmd);
 
    chooseWorkerFunctions(pfsmcog);
 

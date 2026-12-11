@@ -3887,6 +3887,11 @@ void defineSubMachineArray(pCMachineData pcmd, pMACHINE_INFO pmi)
 
 void print_action_function_declaration(pCMachineData pcmd, char *name)
 {
+	FSMLANG_DEVELOP_PRINTF(pcmd->hFile
+						   , "/* FSMLANG_DEVELOP: %s */\n"
+						   , __func__
+						   );
+
 	fprintf(pcmd->hFile
 			, "%s %s_%s(p%s%s);\n"
 			, actionReturnType(pcmd)
@@ -3902,6 +3907,11 @@ bool declare_action_function(pLIST_ELEMENT pelem, void *data)
 	pITERATOR_CALLBACK_HELPER pich     = ((pITERATOR_CALLBACK_HELPER)data);
 	pID_INFO                  pid_info = ((pID_INFO)pelem->mbr);
 	pCMachineData             pcmd     = pich->pcmd;
+
+	FSMLANG_DEVELOP_PRINTF(pcmd->hFile
+						   , "/* FSMLANG_DEVELOP: %s */\n"
+						   , __func__
+						   );
 
 	if (pid_info->name && strlen(pid_info->name))
 	{

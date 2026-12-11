@@ -320,9 +320,14 @@ void cswitchSubMachineHeaderEnd(pFSMCOutputGenerator pfsmcog, bool needNoOp)
    pCMachineData pcmd = pfsmcog->pcmd;
    pMACHINE_INFO pmi  = pfsmcog->pcmd->pmi;
 
+   FSMLANG_DEVELOP_PRINTF(generate_instance ? pcmd->hFile : pcmd->pubHFile
+						  , "/* FSMLANG_DEVELOP: %s */\n"
+						  , __func__
+						  );
+
    ITERATOR_CALLBACK_HELPER ich = { 0 };
    ich.pcmd      = pcmd;
-   ich.ih.pmi       = pmi;
+   ich.ih.pmi    = pmi;
    ich.needNoOp  = needNoOp;
 
    /* typedef transition functions, if we have any */
@@ -664,6 +669,11 @@ void empty(pFSMCOutputGenerator pfsmcog)
 
 void handleStateTransitionActions(pCMachineData pcmd, pMACHINE_INFO pmi, unsigned tab_level)
 {
+	FSMLANG_DEVELOP_PRINTF(pcmd->cFile
+						   , "/* FSMLANG_DEVELOP: %s */\n"
+						   , __func__
+						   );
+
 	if (pmi->executes_fns_on_state_transitions)
 	{
 
@@ -702,12 +712,16 @@ void handleStateTransitionActions(pCMachineData pcmd, pMACHINE_INFO pmi, unsigne
 				   );
 		}
 
+		char *param = FDPC(pcmd->cFile, (pmi->states_implemented_by_machine != 0))
+				 ? "pfsm, "
+				 : pmi->data ? "&pfsm->data, " : ""
+				 ;
 		if (pmi->states_with_exit_fns_count)
 		{
 		   print_tab_levels(pcmd->cFile,tab_level);
 		   fprintf(pcmd->cFile
 				   ,"\t\trunAppropriateExitFunction(%spfsm->state);\n"
-				   , pmi->data ? "&pfsm->data, " : ""
+				   , param
 				   );
 		}
 
@@ -716,7 +730,7 @@ void handleStateTransitionActions(pCMachineData pcmd, pMACHINE_INFO pmi, unsigne
 		   print_tab_levels(pcmd->cFile,tab_level);
 		   fprintf(pcmd->cFile
 				   ,"\t\trunAppropriateEntryFunction(%ss);\n"
-				   , pmi->data ? "&pfsm->data, " : ""
+				   , param
 				   );
 		}
 

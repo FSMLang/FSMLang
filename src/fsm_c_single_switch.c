@@ -566,15 +566,7 @@ static void writeCSingleSwitchSubMachine(pFSMOutputGenerator pfsmog, pMACHINE_IN
 	pfsmcswog->fsmcog.pcmd->pmi = pmi;
 
 	/* for sub machines, some output strings are taken from the parent */
-	if (!(pfsmcog->pcmd->pmi->modFlags & mfActionsReturnStates))
-	{
-		pfsmcog->pcmd->action_return_type      = pfsmcog->parent_fsmcog->pcmd->action_return_type;
-	}
-	pfsmcog->pcmd->fsm_fn_event_type       = pfsmcog->parent_fsmcog->pcmd->event_type;
-	pfsmcog->pcmd->sub_fsm_fn_event_type   = pfsmcog->parent_fsmcog->pcmd->sub_fsm_fn_event_type;
-	pfsmcog->pcmd->sub_fsm_fn_return_type  = pfsmcog->parent_fsmcog->pcmd->sub_fsm_fn_return_type;
-	pfsmcog->pcmd->event_type              = pfsmcog->parent_fsmcog->pcmd->event_type;
-	pfsmcog->pcmd->instance_type           = pfsmcog->parent_fsmcog->pcmd->instance_type;
+	select_output_strings(pfsmcog->pcmd, pfsmcog->parent_fsmcog->pcmd);
 
 	chooseWorkerFunctions(pfsmcswog);
 
@@ -1090,6 +1082,16 @@ static void defineCSingleSwitchSubMachineFSM(pFSMCOutputGenerator pfsmcog)
 			   );
    }
 
+   if (pcmd->parent_pcmd->pmi->heterogeneous_children
+	   && (pmi->modFlags & ACTIONS_RETURN_FLAGS)
+	   )
+   {
+	   fprintf(pcmd->cFile
+			   , ", p%s preturn_event"
+			   , fsmFnEventType(pcmd)
+			  );
+   }
+
    fprintf(pcmd->cFile
 		   , ")\n{\n"
 		   );
@@ -1120,6 +1122,7 @@ static void defineCSingleSwitchSubMachineFSM(pFSMCOutputGenerator pfsmcog)
 
 }
 
+#if 0
 static void writeSingleSwitchSubFSMLoop(pFSMCOutputGenerator pfsmcog)
 {
 	pCMachineData pcmd = pfsmcog->pcmd;
@@ -1200,6 +1203,7 @@ static void writeSingleSwitchSubFSMLoop(pFSMCOutputGenerator pfsmcog)
 				);
 	}
 }
+#endif
 
 static void setNewState(pFSMCOutputGenerator pfsmcog)
 {
