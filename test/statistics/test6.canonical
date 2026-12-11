@@ -7,6 +7,8 @@ number of events handled in zero states: 0
 number of events handled in one state: 2
 number of events having data: 1
 number of data translators implemented by machine: 1
+This includes those exclusively implemented by machine.
+number of data translators exclusively implemented by machine: 0
 translators return: void
 machine has events with single pai: no
 number of states: 5
@@ -49,6 +51,8 @@ number of events handled in zero states: 0
 number of events handled in one state: 1
 number of events having data translators: 0
 number of data translators implemented by machine: 0
+This includes those exclusively implemented by machine.
+number of data translators exclusively implemented by machine: 0
 translators return: void
 machine has events with single pai: yes
 number of states: 1
@@ -79,6 +83,8 @@ number of events handled in zero states: 0
 number of events handled in one state: 1
 number of events having data translators: 0
 number of data translators implemented by machine: 0
+This includes those exclusively implemented by machine.
+number of data translators exclusively implemented by machine: 0
 translators return: void
 machine has events with single pai: yes
 number of states: 1
