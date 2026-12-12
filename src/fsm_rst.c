@@ -1099,6 +1099,15 @@ static void print_machine_statistics(pFSMRSTOutputGenerator pfsmrstog)
 				, indent
 				, PMI(pfsmrstog)->translators_implemented_by_machine
 				);
+		fprintf(FOUT(pfsmrstog)
+				, "%s*This includes those exclusively implemented by sub-machine.\n"
+				, indent
+				);
+				, "%s* - Number of data translators exclusively implemented by sub-machine:\n%s  - %u\n"
+				, indent
+				, indent
+				, PMI(pfsmrstog)->translators_implemented_exclusively_by_machine
+				);
 	}
 
 	fprintf(FOUT(pfsmrstog)

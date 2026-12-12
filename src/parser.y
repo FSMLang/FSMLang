@@ -2471,6 +2471,8 @@ typedef enum {
  , lo_find_on_sub_machine_depth
  , lo_find_on_top_level_machine_data
  , lo_find_on_event_data
+ , lo_find_on_machine_implemented_translators
+ , lo_find_on_exclusively_machine_implemented_translators
  , lo_use_sphinx_scrollable_ext
 } LONG_OPTIONS;
 
@@ -2681,6 +2683,18 @@ const struct option longopts[] =
         , .has_arg = optional_argument
         , .flag    = &longval
 				, .val     = lo_find_on_event_data
+    }
+		, {
+        .name      = "find-on-machine-implemented-translators"
+        , .has_arg = optional_argument
+        , .flag    = &longval
+				, .val     = lo_find_on_machine_implemented_translators
+    }
+		, {
+        .name      = "find-on-exclusively-machine-implemented-translators"
+        , .has_arg = optional_argument
+        , .flag    = &longval
+				, .val     = lo_find_on_exclusively_machine_implemented_translators
     }
 		, {
         .name      = "use-sphinx-scrollable-ext"
@@ -2910,7 +2924,11 @@ int main(int argc, char **argv)
                 break;
             case lo_find_on_sub_machine_depth:
                 find_on_sub_machine_depth = optarg ? atoi(optarg) : 0;
-								if (find_on_event_data || find_on_top_level_machine_data)
+								if (find_on_event_data
+										|| find_on_top_level_machine_data
+										|| find_on_machine_implemented_translators
+										|| find_on_exclusively_machine_implemented_translators
+										)
 								{
 									yyerror("Only one --find-on... option is allowed");
 								}
@@ -2919,7 +2937,11 @@ int main(int argc, char **argv)
 				      if (!optarg || !strcmp(optarg, "true"))
 				      {
 					      find_on_top_level_machine_data = true;
-					      if (find_on_event_data || (find_on_sub_machine_depth > -1))
+					      if (find_on_event_data
+										|| (find_on_sub_machine_depth > -1)
+										|| find_on_machine_implemented_translators
+										|| find_on_exclusively_machine_implemented_translators
+										)
 					      {
 									yyerror("Only one --find-on... option is allowed");
 					      }
@@ -2933,7 +2955,11 @@ int main(int argc, char **argv)
 				      if (!optarg || !strcmp(optarg, "true"))
 				      {
 					      find_on_event_data = true;
-					      if (find_on_top_level_machine_data || (find_on_sub_machine_depth > -1))
+					      if (find_on_top_level_machine_data
+										|| (find_on_sub_machine_depth > -1)
+										|| find_on_machine_implemented_translators
+										|| find_on_exclusively_machine_implemented_translators
+										)
 					      {
 									yyerror("Only one --find-on... option is allowed");
 					      }
@@ -2941,6 +2967,42 @@ int main(int argc, char **argv)
 				      else if (!strcmp(optarg, "false"))
 				      {
 					      find_on_event_data = false;
+				      }
+				      break;
+			      case lo_find_on_machine_implemented_translators:
+				      if (!optarg || !strcmp(optarg, "true"))
+				      {
+					      find_on_machine_implemented_translators = true;
+					      if (find_on_top_level_machine_data
+										|| (find_on_sub_machine_depth > -1)
+										|| find_on_event_data
+										|| find_on_exclusively_machine_implemented_translators
+										)
+					      {
+									yyerror("Only one --find-on... option is allowed");
+					      }
+				      }
+				      else if (!strcmp(optarg, "false"))
+				      {
+					      find_on_machine_implemented_translators = false;
+				      }
+				      break;
+			      case lo_find_on_exclusively_machine_implemented_translators:
+				      if (!optarg || !strcmp(optarg, "true"))
+				      {
+					      find_on_exclusively_machine_implemented_translators = true;
+					      if (find_on_top_level_machine_data
+										|| (find_on_sub_machine_depth > -1)
+										|| find_on_event_data
+										|| find_on_machine_implemented_translators
+										)
+					      {
+									yyerror("Only one --find-on... option is allowed");
+					      }
+				      }
+				      else if (!strcmp(optarg, "false"))
+				      {
+					      find_on_exclusively_machine_implemented_translators = false;
 				      }
 				      break;
             default:

@@ -245,3 +245,56 @@ char* machine_event_data_type(pCMachineData pcmd)
 	return pcmd->event_data_type;
 }
 
+/**
+ * Select certain output strings from the source machine to be
+ * used in the destination machine.
+ *
+ * It is expected that the source is the parent of the
+ * destination.
+ * 
+ * @author Steven Stanton (12/11/2026)
+ * 
+ * @param dest   Machine data structure to receive string
+ *  			 pointers.
+ * @param src    Machine data structure giving the string
+ *  			 pointers.
+ */
+void select_output_strings(pCMachineData dest, pCMachineData src)
+{
+	dest->fsm_fn_event_type       = src->event_type;
+	dest->event_type              = src->event_type;
+	if ((dest->pmi->modFlags & ARTIFACTS_IMPLEMENTING_FLAGS)
+		&& (dest->pmi->modFlags & ACTIONS_RETURN_FLAGS)
+		)
+	{
+
+		dest->sub_fsm_fn_event_type   = src->sub_fsm_fn_event_type;
+		if (!(dest->pmi->modFlags & ACTIONS_RETURN_FLAGS)
+			&& !(dest->pmi->modFlags & mfStateImplementing)
+			)
+		{
+			dest->action_return_type      = src->action_return_type;
+		}
+	}
+	else
+	{
+		if (!(dest->pmi->modFlags & mfActionsReturnStates))
+		{
+			dest->action_return_type      = src->action_return_type;
+		}
+
+		if (src->pmi->modFlags & ARTIFACTS_IMPLEMENTING_FLAGS)
+		{
+			dest->sub_fsm_fn_event_type   = src->sub_fsm_fn_event_type;
+		}
+		else
+		{
+			dest->sub_fsm_fn_event_type   = src->sub_fsm_fn_event_type;
+		}
+
+		dest->instance_type           = src->instance_type;
+		dest->sub_fsm_fn_return_type  = src->sub_fsm_fn_return_type;
+	}
+
+}
+

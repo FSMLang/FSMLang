@@ -787,6 +787,32 @@ fprintf(stdout
 			, inner_item_start
 			, list_item_end
 			);
+	fprintf(stdout
+			,"%s--find-on-machine-implemented-translators=%strue*|false%s%sReturn file name iff the top-level or any sub-machine has machine implemented translators.%s"
+			, item_start
+			, lt
+			, gt
+			, expl_start
+			, list_start
+			);
+	fprintf(stdout
+			, "%sUseful only with -M -s.  Only one --find-on... option allowed.%s"
+			, inner_item_start
+			, list_item_end
+			);
+	fprintf(stdout
+			,"%s--find-on-exclusively-machine-implemented-translators=%strue*|false%s%sReturn file name iff the top-level or any sub-machine has exclusively machine implemented translators.%s"
+			, item_start
+			, lt
+			, gt
+			, expl_start
+			, list_start
+			);
+	fprintf(stdout
+			, "%sUseful only with -M -s.  Only one --find-on... option allowed.%s"
+			, inner_item_start
+			, list_item_end
+			);
  fprintf(stdout
 		 ,"%s-v%sprints the version and exits%s%s"
 		 , item_start

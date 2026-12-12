@@ -422,6 +422,7 @@ pMACHINE_INFO capture_machine(pMACHINE_PREFIX pprefix
 
 	count_translators_implemented_by_machine(retVal->event_list
 											 , &(retVal->translators_implemented_by_machine)
+											 , &(retVal->translators_implemented_exclusively_by_machine)
 											);
 
 	if (populate_action_array(retVal, yyout)) yyerror("Action array population failed");
