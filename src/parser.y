@@ -1361,7 +1361,9 @@ event_comma_list:	EVENT ','
 						#endif
 
            if ($1->type_data.event_data.psharing_sub_machines)
-             yyerror("events which are shared by sub-machines may not be part of a vector");
+             yyerror("Events which are shared by sub-machines may not be part of a vector; "
+						         "list them individually, rather."
+										 );
 
 						/* start a list */
 						if (($$ = init_list()) == NULL) 
