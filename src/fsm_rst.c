@@ -1103,6 +1103,8 @@ static void print_machine_statistics(pFSMRSTOutputGenerator pfsmrstog)
 				, "%s*This includes those exclusively implemented by sub-machine.\n"
 				, indent
 				);
+
+		fprintf(FOUT(pfsmrstog)
 				, "%s* - Number of data translators exclusively implemented by sub-machine:\n%s  - %u\n"
 				, indent
 				, indent
