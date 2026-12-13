@@ -39,6 +39,7 @@
 #include "ancestry.h"
 #include "y.tab.h"
 #include "action_info_list.h"
+#include "fsm_c_utils.h"
 
 #if defined (CYGWIN) || defined (LINUX)
 	#include <stdio.h>
@@ -65,6 +66,7 @@ static void defineCSingleSwitchMachineFSM(pFSMCOutputGenerator);
 static void defineCSingleSwitchSubMachineFSM(pFSMCOutputGenerator);
 static void set_local_fsm_fn_event_vars(pCMachineData);
 static void set_local_sub_machine_fsm_fn_event_vars(pCMachineData);
+static void print_ancestor_combined_case_statements(FILE*,pCMachineData,char*,char*,char*);
 
 static bool print_event_state_case_are(pLIST_ELEMENT,void*);
 static bool print_event_state_case_arv(pLIST_ELEMENT,void*);
@@ -283,6 +285,8 @@ static void writeCSingleSwitchMachineInternal(pFSMCSwitchOutputGenerator pfsmcss
 	   defineEventPassingActions(pcmd, pmi);
 	}
 
+	define_artifact_implementing_machine_run_functions(pcmd);
+
 	writeDebugInfo(pcmd, pmi);
 
 	addNativeImplementationEpilogIfThereIsAny(pmi, pcmd->cFile);
@@ -370,6 +374,8 @@ static void writeCSingleSwitchSubMachineInternal(pFSMCSwitchOutputGenerator pfsm
    {
       defineEventPassingActions(pcmd, pmi);
    }
+
+   define_artifact_implementing_machine_run_functions(pcmd);
 
    writeDebugInfo(pcmd, pmi);
 
@@ -560,15 +566,7 @@ static void writeCSingleSwitchSubMachine(pFSMOutputGenerator pfsmog, pMACHINE_IN
 	pfsmcswog->fsmcog.pcmd->pmi = pmi;
 
 	/* for sub machines, some output strings are taken from the parent */
-	if (!(pfsmcog->pcmd->pmi->modFlags & mfActionsReturnStates))
-	{
-		pfsmcog->pcmd->action_return_type      = pfsmcog->parent_fsmcog->pcmd->action_return_type;
-	}
-	pfsmcog->pcmd->fsm_fn_event_type       = pfsmcog->parent_fsmcog->pcmd->event_type;
-	pfsmcog->pcmd->sub_fsm_fn_event_type   = pfsmcog->parent_fsmcog->pcmd->sub_fsm_fn_event_type;
-	pfsmcog->pcmd->sub_fsm_fn_return_type  = pfsmcog->parent_fsmcog->pcmd->sub_fsm_fn_return_type;
-	pfsmcog->pcmd->event_type              = pfsmcog->parent_fsmcog->pcmd->event_type;
-	pfsmcog->pcmd->instance_type           = pfsmcog->parent_fsmcog->pcmd->instance_type;
+	select_output_strings(pfsmcog->pcmd, pfsmcog->parent_fsmcog->pcmd);
 
 	chooseWorkerFunctions(pfsmcswog);
 
@@ -750,17 +748,28 @@ static bool print_event_state_case_are(pLIST_ELEMENT pelem, void *data)
 	pID_INFO                  pstate = (pID_INFO) pelem->mbr;
 	pITERATOR_CALLBACK_HELPER pich   = (pITERATOR_CALLBACK_HELPER) data;
 	pITERATOR_HELPER          pih    = (pITERATOR_HELPER) data;
+	pID_INFO                  pevent = pih->pid;
 
-	pACTION_INFO pai = pih->pmi->actionArray[pih->pid->order][pstate->order];
+	pACTION_INFO pai = pih->pmi->actionArray[pevent->order][pstate->order];
 
 	if (pai)
 	{
 		fprintf(pih->fout
 				, "%s\tcase COMBINE(THIS(%s),STATE(%s)):\n"
 				, pih->str
-				, pih->pid->name
+				, pevent->name
 				, pstate->name
 				);
+
+		if (pevent->type_data.event_data.shared_with_parent)
+		{
+			print_ancestor_combined_case_statements(pih->fout
+													, pich->pcmd
+													, pich->ih.str
+													, pevent->name
+													, pstate->name
+													);
+		}
 
 		if (pai->action && strlen(pai->action->name))
 		{
@@ -840,17 +849,28 @@ static bool print_event_state_case_arv(pLIST_ELEMENT pelem, void *data)
 	pID_INFO                  pstate = (pID_INFO) pelem->mbr;
 	pITERATOR_CALLBACK_HELPER pich   = (pITERATOR_CALLBACK_HELPER) data;
 	pITERATOR_HELPER          pih    = (pITERATOR_HELPER) data;
+	pID_INFO                  pevent = pih->pid;
 
-	pACTION_INFO pai = pih->pmi->actionArray[pih->pid->order][pstate->order];
+	pACTION_INFO pai = pih->pmi->actionArray[pevent->order][pstate->order];
 
 	if (pai)
 	{
 		fprintf(pih->fout
 				, "%s\tcase COMBINE(THIS(%s),STATE(%s)):\n"
 				, pih->str
-				, pih->pid->name
+				, pevent->name
 				, pstate->name
 				);
+
+		if (pevent->type_data.event_data.shared_with_parent)
+		{
+			print_ancestor_combined_case_statements(pih->fout
+													, pich->pcmd
+													, pich->ih.str
+													, pevent->name
+													, pstate->name
+													);
+		}
 
 		if (pai->action && strlen(pai->action->name))
 		{
@@ -922,19 +942,31 @@ static bool print_event_state_case_arv(pLIST_ELEMENT pelem, void *data)
 
 static bool print_event_state_case_ars(pLIST_ELEMENT pelem, void *data)
 {
-	pID_INFO         pstate = (pID_INFO) pelem->mbr;
-	pITERATOR_HELPER pih    = (pITERATOR_HELPER) data;
+	pID_INFO                  pstate = (pID_INFO) pelem->mbr;
+	pITERATOR_CALLBACK_HELPER pich   = (pITERATOR_CALLBACK_HELPER) data;
+	pITERATOR_HELPER          pih    = (pITERATOR_HELPER) data;
+	pID_INFO                  pevent = pih->pid;
 
-	pACTION_INFO pai = pih->pmi->actionArray[pih->pid->order][pstate->order];
+	pACTION_INFO pai = pih->pmi->actionArray[pevent->order][pstate->order];
 
 	if (pai)
 	{
 		fprintf(pih->fout
 				, "%s\tcase COMBINE(THIS(%s),STATE(%s)):\n"
 				, pih->str
-				, pih->pid->name
+				, pevent->name
 				, pstate->name
 				);
+
+		if (pevent->type_data.event_data.shared_with_parent)
+		{
+			print_ancestor_combined_case_statements(pih->fout
+													, pich->pcmd
+													, pich->ih.str
+													, pevent->name
+													, pstate->name
+													);
+		}
 
 		if (pai->action && strlen(pai->action->name))
 		{
@@ -1038,8 +1070,30 @@ static void defineCSingleSwitchSubMachineFSM(pFSMCOutputGenerator pfsmcog)
    }
 
    fprintf(pcmd->cFile
-		   , ", %s event)\n{\n"
+		   , ", %s event"
 		   , fsmFnEventType(pcmd)
+		   );
+
+   if (pmi->modFlags & mfTranslatorImplementing)
+   {
+	   fprintf(pcmd->cFile
+			   , ", p%s pevent_data"
+			   , machine_event_data_type(pcmd->parent_pcmd)
+			   );
+   }
+
+   if (pcmd->parent_pcmd->pmi->heterogeneous_children
+	   && (pmi->modFlags & ACTIONS_RETURN_FLAGS)
+	   )
+   {
+	   fprintf(pcmd->cFile
+			   , ", p%s preturn_event"
+			   , fsmFnEventType(pcmd)
+			  );
+   }
+
+   fprintf(pcmd->cFile
+		   , ")\n{\n"
 		   );
 
    if (add_profiling_macros && profile_sub_fsms)
@@ -1067,6 +1121,89 @@ static void defineCSingleSwitchSubMachineFSM(pFSMCOutputGenerator pfsmcog)
           );
 
 }
+
+#if 0
+static void writeSingleSwitchSubFSMLoop(pFSMCOutputGenerator pfsmcog)
+{
+	pCMachineData pcmd = pfsmcog->pcmd;
+	pMACHINE_INFO pmi  = pcmd->pmi;
+
+	FSMLANG_DEVELOP_PRINTF(pcmd->cFile, "/* FSMLANG_DEVELOP: %s */\n", __func__);
+
+	set_local_sub_machine_fsm_fn_event_vars(pcmd);
+
+	fprintf(pcmd->cFile
+			, "\t%s s = pfsm->state;\n"
+			, stateType(pcmd)
+		   );
+
+	if (pmi->modFlags & ARTIFACTS_IMPLEMENTING_FLAGS)
+	{
+		fprintf(pcmd->cFile
+				, "\n\tdo\n\t{\n"
+				);
+	}
+
+	fprintf(pcmd->cFile
+			, "\n\t%s (((%s >= THIS(firstEvent)) && (%s < THIS(noEvent)))"
+			, pmi->modFlags & ACTIONS_RETURN_FLAGS ? "if" : "while"
+			, pmi->modFlags & ACTIONS_RETURN_FLAGS ? "event" : "e"
+			, pmi->modFlags & ACTIONS_RETURN_FLAGS ? "event" : "e"
+			);
+
+	if (pmi->modFlags & ARTIFACTS_IMPLEMENTING_FLAGS)
+	{
+		print_ancestor_event_conditional(pcmd->cFile
+										 , pcmd
+										 , "\t\t" 
+										 , pmi->modFlags & ACTIONS_RETURN_FLAGS
+										   ? "event"
+										   : "e"
+										 );
+	}
+
+	fprintf(pcmd->cFile
+			, "\t\t\t)\n\t{\n"
+			);
+
+	printFSMSubMachineDebugBlock(pcmd, pmi, false);
+
+	writeCFSMLoopInnards("\t");
+
+	fprintf(pcmd->cFile
+			, "\t}\n"
+			);
+
+	if (pmi->machine_list)
+	{
+		fprintf(pcmd->cFile
+				, "%s\t%sif ((event > THIS(noEvent))\n\t\t&& (event < THIS(lastEvent)))\n\t{\n\t\t"
+				, pmi->modFlags & ACTIONS_RETURN_FLAGS ? "" : "\n"
+				, pmi->modFlags & ACTIONS_RETURN_FLAGS ? "else " : ""
+			   );
+
+		fprintf(pcmd->cFile
+				, "%sfindAndRunSubMachine(pfsm, event);\n\t}\n"
+				, pmi->submachine_inhibitor_count ? "if (doNotInhibitSubMachines(pfsm->state))\n\t\t\t  " : ""
+				);
+	}
+
+	if (pfsmcog->parent_fsmcog)
+	{
+		if (add_profiling_macros && profile_sub_fsms)
+		{
+			fprintf(pcmd->cFile, "\n\tFSM_EXIT(pfsm);\n\n");
+		}
+	}
+
+	if (!(pmi->modFlags & ACTIONS_RETURN_FLAGS))
+	{
+		fprintf(pcmd->cFile
+				, "\n\treturn (e == THIS(noEvent)) ? PARENT(noEvent) : e;\n"
+				);
+	}
+}
+#endif
 
 static void setNewState(pFSMCOutputGenerator pfsmcog)
 {
@@ -1341,13 +1478,24 @@ static bool print_matrix_case(pLIST_ELEMENT pelem, void *data)
 {
 	pID_INFO                  pstate = (pID_INFO) pelem->mbr;
 	pITERATOR_CALLBACK_HELPER pich   = (pITERATOR_CALLBACK_HELPER) data;
+	pID_INFO                  pevent = pich->ih.pid;
 
 	fprintf(pich->ih.fout
 			, "%s\tcase COMBINE(THIS(%s),STATE(%s)):\n"
 			, pich->ih.str
-			, pich->ih.pid->name
+			, pevent->name
 			, pstate->name
 			);
+
+	if (pevent->type_data.event_data.shared_with_parent)
+	{
+		print_ancestor_combined_case_statements(pich->ih.fout
+												, pich->pcmd
+												, pich->ih.str
+												, pevent->name
+												, pstate->name
+												);
+	}
 
 	return false;
 }
@@ -1358,12 +1506,15 @@ static void set_local_fsm_fn_event_vars(pCMachineData pcmd)
 
 	if (pmi->data_block_count)
 	{
+		char *fmt_str = pmi->modFlags & mfTranslatorsReturnEvents
+						? "\t%s e = translateEventData(%s, event);\n\n"
+						: "\t%s e = event->event;\n\n\ttranslateEventData(%s, event);\n"
+						;
+
 		fprintf(pcmd->cFile
-				, "\t%s e = %s"
+				, fmt_str
 				, eventType(pcmd)
-				, pmi->modFlags & mfTranslatorsReturnEvents
-				? "translateEventData(&pfsm->data, event);\n\n"
-				: "event->event;\n\n\ttranslateEventData(&pfsm->data, event);\n"
+				, pmi->translators_implemented_by_machine ? "pfsm" : "&pfsm->data"
 			   );
 	}
 	else
@@ -1388,9 +1539,14 @@ static void set_local_sub_machine_fsm_fn_event_vars(pCMachineData pcmd)
 		if (pmi->modFlags & mfTranslatorsReturnEvents)
 		{
 			fprintf(pcmd->cFile
-					, "\t%s e = translateEventData(%spparent_data, event);\n\n"
+					, "\t%s e = translateEventData(%spparent_data, event%s);\n\n"
 					, eventType(pcmd)
-					, pmi->data ? "&pfsm->data, " : ""
+					, pmi->translators_implemented_by_machine
+					  ? "pfsm, "
+					  : pmi->data ? "&pfsm->data, " : ""
+					, pmi->modFlags & mfTranslatorImplementing
+					  ? ", pevent_data"
+					  : ""
 				   );
 		}
 		else
@@ -1404,9 +1560,13 @@ static void set_local_sub_machine_fsm_fn_event_vars(pCMachineData pcmd)
 			}
 
 			fprintf(pcmd->cFile
-					, "\ttranslateEventData(%spparent_data, event);\n\n"
+					, "\ttranslateEventData(%spparent_data, event%s);\n\n"
 					, pmi->data ? "&pfsm->data, " : ""
-				   );
+					, pmi->modFlags & mfTranslatorImplementing
+					  ? ", pevent_data"
+					  : ""
+					);
+
 		}
 	}
 	else
@@ -1427,5 +1587,25 @@ static void set_local_sub_machine_fsm_fn_event_vars(pCMachineData pcmd)
 		}
 	}
 
+}
+
+static void print_ancestor_combined_case_statements(FILE *fout,pCMachineData pcmd, char *indent, char *event_name, char *state_name)
+{
+	for (pCMachineData pcmd_iterator = pcmd;
+		 pcmd_iterator && pcmd_iterator->parent_pcmd;
+		 pcmd_iterator = pcmd_iterator->parent_pcmd
+		)
+	{
+		fprintf(fout
+				, "%s\tcase COMBINE("
+				, indent
+				);
+		print_ancestor_macro(fout, pcmd_iterator);
+		fprintf(fout
+				, "(%s), STATE(%s)):\n"
+				, event_name
+				, state_name
+				);
+	}
 }
 

@@ -968,8 +968,10 @@ static bool count_implemented_by_machine_states(pLIST_ELEMENT pelem, void *data)
 
 static bool count_implemented_by_machine_translators(pLIST_ELEMENT pelem, void *data)
 {
-	pID_INFO         pevent = (pID_INFO)   pelem->mbr;
-	unsigned        *count  = (unsigned *) data;
+	pID_INFO         pevent    = (pID_INFO)   pelem->mbr;
+	pITERATOR_HELPER pih       = (pITERATOR_HELPER) data;
+	unsigned        *any       = pih->counter0;
+	unsigned        *exclusive = pih->counter1;
 
     if (pevent->type_data.event_data.puser_event_data)
     {
@@ -977,8 +979,13 @@ static bool count_implemented_by_machine_translators(pLIST_ELEMENT pelem, void *
 
         if (ptranslator && ptranslator->type_data.translator_data.flags & TF_BY_MACHINE)
         {
-            (*count)++;
-        }
+            (*any)++;
+
+			if (ptranslator->type_data.translator_data.flags & tf_exclusively_implemented_by_sub_machine)
+			{
+				(*exclusive)++;
+			}
+		}
     }
 
 	return false;
@@ -994,9 +1001,12 @@ void count_states_implemented_by_machine(pLIST plist, unsigned *data)
 	iterate_list(plist, count_implemented_by_machine_states, data);
 }
 
-void count_translators_implemented_by_machine(pLIST plist, unsigned *data)
+void count_translators_implemented_by_machine(pLIST plist, unsigned *all, unsigned *exclusive)
 {
-	iterate_list(plist, count_implemented_by_machine_translators, data);
+	ITERATOR_HELPER ih;
+	ih.counter0 = all;
+	ih.counter1 = exclusive;
+	iterate_list(plist, count_implemented_by_machine_translators, &ih);
 }
 
 void count_external_declarations(pLIST plist, unsigned *counter)
