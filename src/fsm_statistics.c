@@ -663,7 +663,7 @@ static void do_find_on_event_data(pMACHINE_INFO pmi)
 }
 
 /**
- * Print our name iff our top-level or and sub-machine has a
+ * Print our name iff our top-level or any sub-machine has a
  * machine implemented translator
  * 
  * @author Steven Stanton (12/10/2026)
@@ -731,6 +731,14 @@ static bool find_exclusively_machine_implemented_translator(pLIST_ELEMENT pelem,
 	(void) data;
 	pMACHINE_INFO pmi = (pMACHINE_INFO) pelem->mbr;
 
-	return (pmi->translators_implemented_exclusively_by_machine > 0);
+	if (pmi->translators_implemented_exclusively_by_machine > 0)
+	{
+		return true;
+	}
+
+	return iterate_list(pmi->machine_list
+					, find_exclusively_machine_implemented_translator
+					, NULL
+					) != NULL;
 }
 
