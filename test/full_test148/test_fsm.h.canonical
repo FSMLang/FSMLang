@@ -29,8 +29,9 @@
 #define THIS(A) test_fsm_##A
 #undef STATE
 #define STATE(A) test_fsm_##A
-#undef TEST_FSM
+#ifndef TEST_FSM
 #define TEST_FSM(A) test_fsm_##A
+#endif
 #undef SUB
 #define SUB(A) test_fsm_sub_##A
 #undef SUB_SUB_SUB

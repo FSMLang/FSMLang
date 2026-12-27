@@ -31,8 +31,8 @@ struct _test_fsm_sub_fsm_if_
 {
 	TEST_FSM_EVENT_ENUM      first_event;
 	TEST_FSM_EVENT_ENUM      last_event;
-	TEST_FSM_SUB_MACHINE_FN   const subFSM;
-	void * 	const             (*instanceArray)[test_fsm_numInstances];
+	TEST_FSM_SUB_MACHINE_FN  const subFSM;
+	void *                   const (*instanceArray)[test_fsm_numInstances];
 };
 
 extern TEST_FSM_SUB_FSM_IF test_fsm_sub_sub_fsm_if;

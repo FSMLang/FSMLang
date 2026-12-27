@@ -481,18 +481,6 @@ static void defineCSingleSwitchMachineFSM(pFSMCOutputGenerator pfsmcog)
    fprintf(pcmd->cFile, "\n");
 
    fprintf(pcmd->cFile
-           , "#ifndef EVENT_IS_NOT_EXCLUDED_FROM_LOG\n"
-           );
-
-   fprintf(pcmd->cFile
-           , "#define EVENT_IS_NOT_EXCLUDED_FROM_LOG(e) ((e) == (e))\n"
-           );
-
-   fprintf(pcmd->cFile
-           , "#endif\n"
-           );
-
-   fprintf(pcmd->cFile
            , "%s %sFSM(p%s pfsm, %s event)\n{\n"
 		   , pfsmcog->parent_fsmcog ? subFsmFnReturnType(pcmd) : "void"
            , pmi->name->name
@@ -1036,18 +1024,6 @@ static void defineCSingleSwitchSubMachineFSM(pFSMCOutputGenerator pfsmcog)
 
    fprintf(pcmd->cFile, "\n");
 
-   fprintf(pcmd->cFile
-           , "#ifndef EVENT_IS_NOT_EXCLUDED_FROM_LOG\n"
-           );
-
-   fprintf(pcmd->cFile
-           , "#define EVENT_IS_NOT_EXCLUDED_FROM_LOG(e) (e == e)\n"
-           );
-
-   fprintf(pcmd->cFile
-           , "#endif\n"
-           );
-
    if (pmi->states_with_entry_fns_count || pmi->states_with_exit_fns_count)
    {
 	   declareStateEntryAndExitManagers(pcmd, pmi, true);
@@ -1121,89 +1097,6 @@ static void defineCSingleSwitchSubMachineFSM(pFSMCOutputGenerator pfsmcog)
           );
 
 }
-
-#if 0
-static void writeSingleSwitchSubFSMLoop(pFSMCOutputGenerator pfsmcog)
-{
-	pCMachineData pcmd = pfsmcog->pcmd;
-	pMACHINE_INFO pmi  = pcmd->pmi;
-
-	FSMLANG_DEVELOP_PRINTF(pcmd->cFile, "/* FSMLANG_DEVELOP: %s */\n", __func__);
-
-	set_local_sub_machine_fsm_fn_event_vars(pcmd);
-
-	fprintf(pcmd->cFile
-			, "\t%s s = pfsm->state;\n"
-			, stateType(pcmd)
-		   );
-
-	if (pmi->modFlags & ARTIFACTS_IMPLEMENTING_FLAGS)
-	{
-		fprintf(pcmd->cFile
-				, "\n\tdo\n\t{\n"
-				);
-	}
-
-	fprintf(pcmd->cFile
-			, "\n\t%s (((%s >= THIS(firstEvent)) && (%s < THIS(noEvent)))"
-			, pmi->modFlags & ACTIONS_RETURN_FLAGS ? "if" : "while"
-			, pmi->modFlags & ACTIONS_RETURN_FLAGS ? "event" : "e"
-			, pmi->modFlags & ACTIONS_RETURN_FLAGS ? "event" : "e"
-			);
-
-	if (pmi->modFlags & ARTIFACTS_IMPLEMENTING_FLAGS)
-	{
-		print_ancestor_event_conditional(pcmd->cFile
-										 , pcmd
-										 , "\t\t" 
-										 , pmi->modFlags & ACTIONS_RETURN_FLAGS
-										   ? "event"
-										   : "e"
-										 );
-	}
-
-	fprintf(pcmd->cFile
-			, "\t\t\t)\n\t{\n"
-			);
-
-	printFSMSubMachineDebugBlock(pcmd, pmi, false);
-
-	writeCFSMLoopInnards("\t");
-
-	fprintf(pcmd->cFile
-			, "\t}\n"
-			);
-
-	if (pmi->machine_list)
-	{
-		fprintf(pcmd->cFile
-				, "%s\t%sif ((event > THIS(noEvent))\n\t\t&& (event < THIS(lastEvent)))\n\t{\n\t\t"
-				, pmi->modFlags & ACTIONS_RETURN_FLAGS ? "" : "\n"
-				, pmi->modFlags & ACTIONS_RETURN_FLAGS ? "else " : ""
-			   );
-
-		fprintf(pcmd->cFile
-				, "%sfindAndRunSubMachine(pfsm, event);\n\t}\n"
-				, pmi->submachine_inhibitor_count ? "if (doNotInhibitSubMachines(pfsm->state))\n\t\t\t  " : ""
-				);
-	}
-
-	if (pfsmcog->parent_fsmcog)
-	{
-		if (add_profiling_macros && profile_sub_fsms)
-		{
-			fprintf(pcmd->cFile, "\n\tFSM_EXIT(pfsm);\n\n");
-		}
-	}
-
-	if (!(pmi->modFlags & ACTIONS_RETURN_FLAGS))
-	{
-		fprintf(pcmd->cFile
-				, "\n\treturn (e == THIS(noEvent)) ? PARENT(noEvent) : e;\n"
-				);
-	}
-}
-#endif
 
 static void setNewState(pFSMCOutputGenerator pfsmcog)
 {
@@ -1536,11 +1429,11 @@ static void set_local_sub_machine_fsm_fn_event_vars(pCMachineData pcmd)
 
 	if (pmi->data_translator_count)
 	{
-		if (pmi->modFlags & mfTranslatorsReturnEvents)
+		if (TRANSLATORS_RETURN_EVENTS(pmi))
 		{
 			fprintf(pcmd->cFile
 					, "\t%s e = translateEventData(%spparent_data, event%s);\n\n"
-					, eventType(pcmd)
+					, translatorReturnType(pcmd)
 					, pmi->translators_implemented_by_machine
 					  ? "pfsm, "
 					  : pmi->data ? "&pfsm->data, " : ""

@@ -53,9 +53,6 @@ void run_top_level(TOP_LEVEL_EVENT e)
 }
 
 
-#ifndef EVENT_IS_NOT_EXCLUDED_FROM_LOG
-#define EVENT_IS_NOT_EXCLUDED_FROM_LOG(e) ((e) == (e))
-#endif
 void top_levelFSM(pTOP_LEVEL pfsm, TOP_LEVEL_EVENT event)
 {
 	TOP_LEVEL_EVENT e = event;
@@ -63,6 +60,9 @@ void top_levelFSM(pTOP_LEVEL pfsm, TOP_LEVEL_EVENT event)
 	while (e != top_level_noEvent) {
 
 #ifdef TOP_LEVEL_DEBUG
+#ifndef EVENT_IS_NOT_EXCLUDED_FROM_LOG
+#define EVENT_IS_NOT_EXCLUDED_FROM_LOG(e) ((e) == (e))
+#endif
 if (EVENT_IS_NOT_EXCLUDED_FROM_LOG(e))
 {
 	DBG_PRINTF("event: %s; state: %s"

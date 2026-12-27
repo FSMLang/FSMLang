@@ -34,8 +34,9 @@
 #define THIS(A) test_fsm_sub_##A
 #undef STATE
 #define STATE(A) sub_##A
-#undef SUB
+#ifndef SUB
 #define SUB(A) sub_##A
+#endif
 #undef SUB_SUB_SUB
 #define SUB_SUB_SUB(A) test_fsm_sub_subSub_##A
 #undef ACTION_RETURN_TYPE

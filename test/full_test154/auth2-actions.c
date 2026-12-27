@@ -2,37 +2,37 @@
 
 ACTION_RETURN_TYPE UFMN(send_step1)(FSM_TYPE_PTR pfsm)
 {
-	DBG_PRINTF("%s", __func__);
+    DBG_PRINTF("%s", __func__);
 
-	(void) pfsm;
+    (void) pfsm;
 
-	return THIS(noEvent);
+    return THIS(noEvent);
 }
 
 ACTION_RETURN_TYPE UFMN(send_step2)(FSM_TYPE_PTR pfsm)
 {
-	DBG_PRINTF("%s", __func__);
+    DBG_PRINTF("%s", __func__);
 
-	(void) pfsm;
+    (void) pfsm;
 
-	return THIS(noEvent);
+    return THIS(noEvent);
 }
 
 ACTION_RETURN_TYPE UFMN(report_auth2_complete)(FSM_TYPE_PTR pfsm)
 {
-	DBG_PRINTF("%s", __func__);
+    DBG_PRINTF("%s", __func__);
 
-	(void) pfsm;
+    (void) pfsm;
 
-	return PARENT(auth2_complete);
+    return PARENT(auth2_complete);
 }
 
 ACTION_RETURN_TYPE UFMN(noAction)(FSM_TYPE_PTR pfsm)
 {
-	DBG_PRINTF("%s", __func__);
+    DBG_PRINTF("%s", __func__);
 
-	(void) pfsm;
+    (void) pfsm;
 
-	return THIS(noEvent);
+    return THIS(noEvent);
 }
 

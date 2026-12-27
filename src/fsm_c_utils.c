@@ -48,6 +48,8 @@
 #include <string.h>
 #include <stdlib.h>
 
+static void print_event_debug_block(FILE*,pCMachineData,pCMachineData,char*);
+
 pCMachineData ultimatePcmdAncestor(pCMachineData pcmd)
 {
 	return pcmd->parent_pcmd
@@ -73,7 +75,10 @@ unsigned count_generations(pCMachineData pcmd)
 pCMachineData nth_generation(pCMachineData pcmd, unsigned generation)
 {
 	pCMachineData nth_generation = pcmd;
-	for (unsigned gen_count = generation; gen_count; gen_count--)
+	for (unsigned gen_count = generation;
+		 gen_count && nth_generation;
+		 gen_count--
+		)
 	{
 		nth_generation = nth_generation->parent_pcmd;
 	}
@@ -136,7 +141,132 @@ void print_ancestor_case_statements(FILE *fout, pCMachineData pcmd, char *indent
 	}
 }
 
-void print_ancestor_event_conditional(FILE *fout, pCMachineData pcmd, char *indent, char *e_str)
+void print_ancestor_debug_blocks(FILE *fout
+								 , pCMachineData orig_pcmd
+								 , pCMachineData pcmd
+								 , char *event_str
+								 )
+{
+	FSMLANG_DEVELOP_PRINTF(fout
+						   , "/* FSMLANG_DEVELOP: %s */\n"
+						   , __func__
+						   );
+
+	if (pcmd->parent_pcmd)
+	{
+		print_ancestor_debug_blocks(fout, orig_pcmd, pcmd->parent_pcmd, event_str);
+	}
+
+	print_event_debug_block(fout, orig_pcmd, pcmd, event_str);
+}
+
+static void print_event_debug_block(FILE *fout
+									, pCMachineData orig_pcmd
+									, pCMachineData pcmd
+									, char *event_str
+									)
+{
+	FSMLANG_DEVELOP_PRINTF(fout
+						   , "/* FSMLANG_DEVELOP: %s */\n"
+						   , __func__
+						   );
+
+	fprintf(fout
+			, "\t%sif ("
+			, pcmd->parent_pcmd ? "else " : ""
+			);
+
+	print_event_conditional(fout, pcmd, event_str, false);
+
+	fprintf(fout
+			, ")\n\t{\n"
+			);
+
+	if (pcmd != orig_pcmd)
+	{
+		fprintf(fout
+				, "\n\t\t#ifdef %s_DEBUG\n"
+				, short_dbg_names ? ucMachineName(pcmd) : ucfqMachineName(pcmd)
+			   );
+
+		fprintf(fout
+				, "\t\textern char * %s_EVENT_NAMES[];\n"
+				, ucMachineName(pcmd)
+			   );
+	}
+
+	fprintf(fout, "\t\tDBG_PRINTF(\"");
+	fprintf(fout, "%%s%%s\"\n");
+	fprintf(fout, "\t             , translating\n");
+	fprintf(fout, "\t             , %s_EVENT_NAMES[%s - %s(firstEvent)]\n"
+			, ucMachineName(pcmd)
+			, event_str
+			, ucnuMachineName(pcmd)
+			);
+	fprintf(fout, "\t            );\n");
+
+	if (pcmd != orig_pcmd)
+	{
+		fprintf(fout
+				, "\t\t#endif\n"
+				);
+	}
+
+	fprintf(fout
+			, "\t}\n"
+			);
+
+}
+
+void print_event_conditional(FILE *fout, pCMachineData pcmd, char *event_str, bool ancestor)
+{
+	FSMLANG_DEVELOP_PRINTF(fout
+						   , "/* FSMLANG_DEVELOP: %s */\n"
+						   , __func__
+						   );
+
+	/*
+	This conditional protects from -Wtype-limits, which
+	   is given when the enum range makes this test redundant.
+	*/
+	if ((pcmd->parent_pcmd && pcmd->parent_pcmd->parent_pcmd)
+		&& (pcmd->pmi->event_list->count > 1)
+		)
+	{
+		fprintf(fout
+				, "(%s >= "
+				, event_str
+			   );
+		ancestor
+			? print_ancestor_macro(fout, pcmd) 
+			: fprintf(fout, "%s", ucnuMachineName(pcmd))
+			;
+		fprintf(fout
+				, "(firstEvent)) && "
+			   );
+	}
+
+	fprintf(fout
+			,"(%s < "
+			, event_str
+			);
+	ancestor
+		? print_ancestor_macro(fout, pcmd) 
+		: fprintf(fout, "%s", ucnuMachineName(pcmd))
+		;
+	fprintf(fout
+			, "(%s))%s"
+			, (pcmd->parent_pcmd
+			   || (!pcmd->parent_pcmd && !(pcmd->pmi->modFlags & ACTIONS_RETURN_FLAGS))
+			  )
+			  ? "noEvent"
+			  : "numEvents"
+			, ancestor ? ")\n" : ""
+		   );
+
+}
+
+void print_ancestor_event_conditionals(FILE *fout, pCMachineData pcmd, char *indent, char *event_str)
 {
 	FSMLANG_DEVELOP_PRINTF(fout, "/* FSMLANG_DEVELOP: %s */\n", __func__);
 
@@ -151,39 +281,10 @@ void print_ancestor_event_conditional(FILE *fout, pCMachineData pcmd, char *inde
 				, indent
 				);
 
-		/*
-		This conditional protects from -Wtype-limits, which
-		   is given when the enum range makes this test redundant.
-		*/
-		if (pcmd_iterator->parent_pcmd->parent_pcmd
-			&& (pcmd_iterator->pmi->event_list->count > 1)
-			)
-		{
-			fprintf(fout
-					, "(%s >= "
-					, e_str
-				   );
-			print_ancestor_macro(fout, pcmd_iterator);
-			fprintf(fout
-					, "(firstEvent)) && "
-				   );
-		}
-
-		fprintf(fout
-				,"(%s < "
-				, e_str
-				);
-		print_ancestor_macro(fout, pcmd_iterator);
-		fprintf(fout
-				, "(%s)))\n"
-				, (pcmd_iterator->parent_pcmd->parent_pcmd
-				   || (!pcmd_iterator->parent_pcmd->parent_pcmd && !(pcmd->pmi->modFlags & ACTIONS_RETURN_FLAGS))
-				  )
-				  ? "noEvent"
-				  : "numEvents"
-			   );
+		print_event_conditional(fout, pcmd_iterator, event_str, true);
 
 	}
+
 }
 
 void initialize_data_types_array(pCMachineData pcmd)

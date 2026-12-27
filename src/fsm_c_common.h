@@ -139,7 +139,8 @@ struct _c_machine_data_
 	   , *state_fn_type
 	   , *event_fn_type
 	   , *fq_machine_name              //!< fully qualified name
-	   , *nu_machine_name              //!< fully qualified name, but not the ultimate
+	   , *nu_machine_name              //!< fully qualified lower-case name, but not the ultimate
+	   , *ucnu_machine_name            //!< fully qualified upper-case name, but not the ultimate
 	   , *nf_machine_name              //!< "nuclear family" - parent and child.
 	   , *uc_nf_machine_name           
 	   , *action_fn_type
@@ -244,6 +245,7 @@ void define_artifact_implementing_machine_run_functions(pCMachineData);
 void printSubMachinesDeclarations(pCMachineData,pMACHINE_INFO);
 void printFSMMachineDebugBlock(pCMachineData,pMACHINE_INFO,bool);
 void printFSMSubMachineDebugBlock(pCMachineData,pMACHINE_INFO,bool);
+void printFSMArtifactImplementorDebugBlock(pCMachineData,pMACHINE_INFO,char*);
 void print_action_function_declaration(pCMachineData,char*);
 void print_transition_fn_declaration_ars(pCMachineData,FILE*,char*);
 void print_weak_action_function_body_omitting_return_statement(char*,pITERATOR_HELPER);

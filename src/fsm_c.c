@@ -1807,18 +1807,6 @@ static void defineCMachineFSM(pFSMCOutputGenerator pfsmcog)
 	FSMLANG_DEVELOP_PRINTF(pcmd->cFile , "/* %s */\n", __func__ );
 
 	fprintf(pcmd->cFile
-			, "#ifndef EVENT_IS_NOT_EXCLUDED_FROM_LOG\n"
-		   );
-
-	fprintf(pcmd->cFile
-			, "#define EVENT_IS_NOT_EXCLUDED_FROM_LOG(e) ((e) == (e))\n"
-		   );
-
-	fprintf(pcmd->cFile
-			, "#endif\n"
-		   );
-
-	fprintf(pcmd->cFile
 			, "void %sFSM(p%s pfsm, %s event)\n{\n"
 			, generate_instance ? machineName(pcmd) : fqMachineName(pcmd)
 			, fsmType(pcmd)
@@ -1850,18 +1838,6 @@ static void defineCSubMachineFSM(pFSMCOutputGenerator pfsmcog)
 	{
 		declareStateEntryAndExitManagers(pcmd, pmi, true);
 	}
-
-	fprintf(pcmd->cFile
-			, "#ifndef EVENT_IS_NOT_EXCLUDED_FROM_LOG\n"
-		   );
-
-	fprintf(pcmd->cFile
-			, "#define EVENT_IS_NOT_EXCLUDED_FROM_LOG(e) (e == e)\n"
-		   );
-
-	fprintf(pcmd->cFile
-			, "#endif\n"
-		   );
 
 	fprintf(pcmd->cFile
 			, "%s%s %sFSM(p%s pfsm"

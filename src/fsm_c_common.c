@@ -573,7 +573,7 @@ void standardConvenienceMacros(pFSMCOutputGenerator pfsmcog)
 	if (pmi->machine_list)
 	{
 		fprintf(pcmd->pubHFile
-				, "#undef %s\n#define %s(A) %s_##A\n"
+				, "#ifndef %s\n#define %s(A) %s_##A\n#endif\n"
 				, fsmType(pcmd)
 				, fsmType(pcmd)
 				, machineName(pcmd)
@@ -3120,7 +3120,7 @@ static void print_sub_machine_data_translator_fn_signature(FILE *file, pCMachine
 
 		fprintf(file
 				, "%s%s%s_%s("
-				, translatorReturnType(pcmd)
+				, designedTranslatorReturnType(pcmd)
 				, dod == dod_define ? " __attribute__((weak)) " : " "
 				, ufMachineName(pcmd)
 				, ptranslator->name
@@ -4315,16 +4315,26 @@ bool print_event_macro(pLIST_ELEMENT pelem, void *data)
 {
 	pMACHINE_INFO    pmi = ((pMACHINE_INFO)pelem->mbr);
 	pITERATOR_CALLBACK_HELPER pich = ((pITERATOR_CALLBACK_HELPER)data);
+	char *ucName;
+	char *lcName;
 
 	FSMLANG_DEVELOP_PRINTF(pich->ih.fout, "/* FSMLANG_DEVELOP: %s */\n", __func__);
 
-	fprintf(pich->ih.fout, "#undef ");
-	printAncestry(pmi, pich->ih.fout, "_", alc_upper, ai_include_self | ai_omit_ultimate);
-	fprintf(pich->ih.fout, "\n#define ");
-	printAncestry(pmi, pich->ih.fout, "_", alc_upper, ai_include_self | ai_omit_ultimate);
-	fprintf(pich->ih.fout, "(A) ");
-	printAncestry(pmi, pich->ih.fout, "_", alc_lower, ai_include_self);
-	fprintf(pich->ih.fout, "_##A\n");
+	ucnuMachineNamePmi(pmi, &ucName);
+	fqMachineNamePmi(pmi, &lcName);
+
+	fprintf(pich->ih.fout
+			, "#undef %s\n"
+			, ucName
+			);
+	fprintf(pich->ih.fout
+			, "#define %s(A) %s_##A\n"
+			, ucName
+			, lcName
+			);
+
+	CHECK_AND_FREE(ucName);
+	CHECK_AND_FREE(lcName);
 
 	if (pmi->machine_list)
 	{
@@ -4725,7 +4735,7 @@ static bool write_sub_machine_event_data_manager_switch_case(pLIST_ELEMENT pelem
 			char *cp = NULL;
 			fprintf(pich->pcmd->cFile
 					, "\t\t%srun_%s(pfsm, pevent);\n"
-					, pich->ih.pmi->modFlags & mfTranslatorsReturnEvents
+					, TRANSLATORS_RETURN_EVENTS(pich->pcmd->pmi)
 					  ? "retVal = "
 					  : ""
 					, fqMachineNamePmi(ped->puser_event_data->translator->type_data.translator_data.implementingMachine->type_data.machine_pid_data.pmi, &cp)
@@ -4736,9 +4746,9 @@ static bool write_sub_machine_event_data_manager_switch_case(pLIST_ELEMENT pelem
 		{
 			fprintf(pich->pcmd->cFile
 					, ped->puser_event_data->translator
-					  ? "\t\t%sUFMN(%s)(%spparent_data%s);\n\t\tbreak;\n"
-					  : "\t\t%sUFMN(translate_%s_data)(%spparent_data%s);\n\t\tbreak;\n"
-					, pich->ih.pmi->modFlags & mfTranslatorsReturnEvents
+					  ? "\t\t%sUFMN(%s)(%spparent_data%s);\n"
+					  : "\t\t%sUFMN(translate_%s_data)(%spparent_data%s);\n"
+					, TRANSLATORS_DESIGNED_TO_RETURN_EVENTS(pich->pcmd->pmi)
 					  ? "retVal = "
 					  : ""
 					, ped->puser_event_data->translator
@@ -4747,8 +4757,36 @@ static bool write_sub_machine_event_data_manager_switch_case(pLIST_ELEMENT pelem
 					, param_name
 					, param_name1
 				   );
+
+			if (TRANSLATORS_FORCED_TO_RETURN_EVENTS(pich->pcmd->pmi))
+			{
+				fprintf(pich->pcmd->cFile
+						, "\t\tretVal = THIS(%s);\n"
+						, pevent->name
+						);
+			}
+
+			fprintf(pich->pcmd->cFile
+					, "\t\tbreak;\n"
+					);
 		}
 
+	}
+	else if (TRANSLATORS_FORCED_TO_RETURN_EVENTS(pich->ih.pmi) && ped->parent_event)
+	{
+		pich->counter++;
+		fprintf(pich->pcmd->cFile
+				, "\tcase THIS(%s):\n"
+				, pevent->name
+			   );
+		print_ancestor_case_statements(pich->pcmd->cFile, pich->pcmd, "\t", pevent->name);
+		fprintf(pich->pcmd->cFile
+				, "\t\tretVal = THIS(%s);\n"
+				, pevent->name
+				);
+		fprintf(pich->pcmd->cFile
+				, "\t\tbreak;\n"
+				);
 	}
 
 	return false;
@@ -4781,8 +4819,12 @@ static void print_event_data_manager_main_body(pCMachineData pcmd)
 	ich.pcmd   = pcmd;
 	ich.ih.pmi = pcmd->pmi;
 
-	if (pcmd->pmi->modFlags & mfTranslatorsReturnEvents)
+	if (TRANSLATORS_RETURN_EVENTS(pcmd->pmi))
 	{
+		if (pcmd->parent_pcmd)
+		{
+			printFSMArtifactImplementorDebugBlock(pcmd, pcmd->pmi, "event");
+		}
 		fprintf(pcmd->cFile
 				, "\t%s retVal = %sevent;\n"
 				, translatorReturnType(pcmd)
@@ -4807,7 +4849,7 @@ static void print_event_data_manager_main_body(pCMachineData pcmd)
 			, (!ich.ih.found && (pcmd->pmi->modFlags & mfTranslatorImplementing))
 			  ? "\n\n\t(void) pevent_data;"
 			  : ""
-			, pcmd->pmi->modFlags & mfTranslatorsReturnEvents ? "\n\treturn retVal;" : ""
+			, TRANSLATORS_RETURN_EVENTS(pcmd->pmi) ? "\n\treturn retVal;" : ""
 		   );
 }
 
@@ -5128,6 +5170,12 @@ void printFSMMachineDebugBlock(pCMachineData pcmd, pMACHINE_INFO pmi, bool all_s
 			, short_dbg_names ? ucMachineName(pcmd ) : ucfqMachineName(pcmd)
 		   );
 
+	fprintf(pcmd->cFile
+			, "#ifndef EVENT_IS_NOT_EXCLUDED_FROM_LOG\n"
+			  "#define EVENT_IS_NOT_EXCLUDED_FROM_LOG(e) ((e) == (e))\n"
+			  "#endif\n"
+		   );
+
 	if (all_states)
 	{
 		fprintf(pcmd->cFile
@@ -5188,11 +5236,17 @@ void printFSMSubMachineDebugBlock(pCMachineData pcmd, pMACHINE_INFO pmi, bool al
 {
 	FSMLANG_DEVELOP_PRINTF(pcmd->cFile, "/* FSMLANG_DEVELOP: %s */\n", __func__);
 
-	char *event_str = (pmi->modFlags & ACTIONS_RETURN_FLAGS) ? "event" : "e";
+	char *event_str = (FDPC(pcmd->cFile,!(pmi->modFlags & ACTIONS_RETURN_FLAGS)) || FDPC(pcmd->cFile, TRANSLATORS_RETURN_EVENTS(pmi))) ? "e" : "event";
 
 	fprintf(pcmd->cFile
 			, "#ifdef %s_DEBUG\n"
 			, short_dbg_names ? ucMachineName(pcmd ) : ucfqMachineName(pcmd)
+		   );
+
+	fprintf(pcmd->cFile
+			, "#ifndef EVENT_IS_NOT_EXCLUDED_FROM_LOG\n"
+			  "#define EVENT_IS_NOT_EXCLUDED_FROM_LOG(e) ((e) == (e))\n"
+			  "#endif\n"
 		   );
 
 	if (all_states)
@@ -5243,55 +5297,6 @@ void printFSMSubMachineDebugBlock(pCMachineData pcmd, pMACHINE_INFO pmi, bool al
 			, event_str
 			, ucMachineName(pcmd)
 		   );
-
-	if (pmi->modFlags & ARTIFACTS_IMPLEMENTING_FLAGS)
-	{
-		fprintf(pcmd->cFile
-				, "extern char * %s_EVENT_NAMES[];\n"
-				, ucMachineName(pcmd->parent_pcmd)
-			   );
-		fprintf(pcmd->cFile
-				, "if ((EVENT_IS_NOT_EXCLUDED_FROM_LOG(%s))\n"
-				, event_str
-			   );
-		fprintf(pcmd->cFile
-				, "    && (%s >= PARENT(firstEvent))\n    && (%s < PARENT(%s))\n   )\n{\n"
-				, event_str
-				, event_str
-				, pmi->parent->parent
-				  ? "noEvent"
-				  : !(pmi->parent->modFlags & ACTIONS_RETURN_FLAGS)
-				    ? "noEvent"
-				    : "numEvents"
-				);
-
-		fprintf(pcmd->cFile, "\tDBG_PRINTF(\"");
-
-		if (short_dbg_names && add_machine_name)
-		{
-			fprintf(pcmd->cFile
-					, "%s%s: "
-					, pmi->name->name
-					, (num_instances > 1) ? "[%u]" : ""
-				   );
-		}
-		else
-		{
-			fprintf(pcmd->cFile
-					, "%s"
-					, (num_instances > 1) ? "instance: %u; " : ""
-				   );
-		}
-
-		fprintf(pcmd->cFile, "event: %%s; state: %%s\"\n,");
-		fprintf(pcmd->cFile
-				, "%s%s_EVENT_NAMES[%s - PARENT(firstEvent)]\n,%s_STATE_NAMES[pfsm->state]\n);\n}\n"
-				, (num_instances > 1) ? "pfsm->instance\n," : ""
-				, ucMachineName(pcmd->parent_pcmd)
-				, event_str
-				, ucMachineName(pcmd)
-			   );
-	}
 
 	if (all_states)
 	{
@@ -5760,5 +5765,39 @@ void define_artifact_implementing_machine_run_functions(pCMachineData pcmd)
 				 , &ich
 				 );
 
+}
+
+void printFSMArtifactImplementorDebugBlock(pCMachineData pcmd, pMACHINE_INFO pmi, char *event_str)
+{
+	fprintf(pcmd->cFile
+			, "#ifdef %s_DEBUG\n"
+			, short_dbg_names ? ucMachineName(pcmd ) : ucfqMachineName(pcmd)
+		   );
+
+	fprintf(pcmd->cFile
+			, "#ifndef EVENT_IS_NOT_EXCLUDED_FROM_LOG\n"
+			  "#define EVENT_IS_NOT_EXCLUDED_FROM_LOG(e) ((e) == (e))\n"
+			  "#endif\n"
+		   );
+
+	fprintf(pcmd->cFile
+			, "if (EVENT_IS_NOT_EXCLUDED_FROM_LOG(%s))\n{\n"
+			, event_str
+		   );
+
+	fprintf(pcmd->cFile
+			, "\tchar *translating = \"%s: translating event: \";\n"
+			, machineName(pcmd)
+			);
+
+	print_ancestor_debug_blocks(pcmd->cFile, pcmd, pcmd, event_str);
+
+	fprintf(pcmd->cFile
+			, "}\n"
+			);
+	
+	fprintf(pcmd->cFile
+			, "#endif\n\n"
+		   );
 }
 
