@@ -49,6 +49,7 @@
 #include "fsm_c_common.h"
 #include "fsm_c_switch_common.h"
 #include "ancestry.h"
+#include "fsm_c_utils.h"
 
 typedef struct _cevent_table_machine_data_     CEventTableMachineData
                                                , *pCEventTableMachineData
@@ -279,6 +280,8 @@ static int writeCEventTableSubMachineInternal(pFSMCOutputGenerator pfsmcog)
       defineEventPassingActions(pcmd, pmi);
    }
 
+   define_artifact_implementing_machine_run_functions(pcmd);
+
    writeDebugInfo(pcmd, pmi);
 
 	addNativeImplementationEpilogIfThereIsAny(pmi, pcmd->cFile);
@@ -292,17 +295,10 @@ static void writeCEventTableSubMachine(pFSMOutputGenerator pfsmog, pMACHINE_INFO
 	pFSMCSwitchOutputGenerator pfsmcswog = (pFSMCSwitchOutputGenerator) pfsmog;
 
 	pfsmcswog->fsmcog.pcmd->pmi = pmi;
-	if (!(pmi->modFlags & mfActionsReturnStates))
-	{
-		pfsmcswog->fsmcog.pcmd->action_return_type = pfsmcswog->fsmcog.parent_fsmcog->pcmd->action_return_type;
-	}
-	pfsmcswog->fsmcog.pcmd->fsm_fn_event_type       = pfsmcswog->fsmcog.parent_fsmcog->pcmd->event_type;
-	pfsmcswog->fsmcog.pcmd->sub_fsm_fn_return_type  = pfsmcswog->fsmcog.parent_fsmcog->pcmd->sub_fsm_fn_return_type;
-	pfsmcswog->fsmcog.pcmd->event_type              = pfsmcswog->fsmcog.parent_fsmcog->pcmd->event_type;
-	pfsmcswog->fsmcog.pcmd->instance_type           = pfsmcswog->fsmcog.parent_fsmcog->pcmd->instance_type;
-	pfsmcswog->fsmcog.pcmd->sub_fsm_fn_event_type   = pfsmcswog->fsmcog.parent_fsmcog->pcmd->sub_fsm_fn_event_type;
-
 	pfsmcswog->fsmcog.cfsmliw = writeEventTableSubFSMLoopInnards;
+
+	/* for sub machines, some output strings are taken from the parent */
+	select_output_strings(pfsmcswog->fsmcog.pcmd, pfsmcswog->fsmcog.parent_fsmcog->pcmd);
 
 	chooseWorkerFunctions(pfsmcswog);
 	writeCFilePreambles(&(pfsmcswog->fsmcog));
@@ -455,6 +451,8 @@ static void writeCEventTableMachineInternal(pFSMCOutputGenerator pfsmcog)
 	{
 	   defineEventPassingActions(pcmd, pmi);
 	}
+
+	define_artifact_implementing_machine_run_functions(pcmd);
 
 	writeDebugInfo(pcmd, pmi);
 
@@ -1387,18 +1385,6 @@ static void defineCEventTableMachineFSM(pFSMCOutputGenerator pfsmcog)
    fprintf(pcmd->cFile, "\n");
 
    fprintf(pcmd->cFile
-           , "#ifndef EVENT_IS_NOT_EXCLUDED_FROM_LOG\n"
-           );
-
-   fprintf(pcmd->cFile
-           , "#define EVENT_IS_NOT_EXCLUDED_FROM_LOG(e) ((e) == (e))\n"
-           );
-
-   fprintf(pcmd->cFile
-           , "#endif\n"
-           );
-
-   fprintf(pcmd->cFile
            , "void %sFSM(p%s pfsm, %s event)\n{\n"
            , pmi->name->name
 		   , ucMachineName(pcmd)
@@ -1759,19 +1745,8 @@ static void defineCEventTableSubMachineFSM(pFSMCOutputGenerator pfsmcog)
 	fprintf(pcmd->cFile, "\n");
 
 	fprintf(pcmd->cFile
-			, "#ifndef EVENT_IS_NOT_EXCLUDED_FROM_LOG\n"
-			);
-
-	fprintf(pcmd->cFile
-			, "#define EVENT_IS_NOT_EXCLUDED_FROM_LOG(e) (e == e)\n"
-			);
-
-	fprintf(pcmd->cFile
-			, "#endif\n"
-			);
-
-	fprintf(pcmd->cFile
-			, "%s %sFSM(p%s pfsm"
+			, "%s %s %sFSM(p%s pfsm"
+			, generate_instance ? "static " : ""
 			, subFsmFnReturnType(pcmd)
 			, generate_instance ? machineName(pcmd) : fqMachineName(pcmd)
 			, fsmType(pcmd)
@@ -1786,8 +1761,30 @@ static void defineCEventTableSubMachineFSM(pFSMCOutputGenerator pfsmcog)
 	}
 
 	fprintf(pcmd->cFile
-			, ", %s event)\n{\n"
+			, ", %s event"
 			, fsmFnEventType(pcmd)
+			);
+
+	if (pmi->modFlags & mfTranslatorImplementing)
+	{
+		fprintf(pcmd->cFile
+				, ", p%s pevent_data"
+				, machine_event_data_type(pcmd->parent_pcmd)
+				);
+	}
+
+	if (pcmd->parent_pcmd->pmi->heterogeneous_children
+		&& (pmi->modFlags & ACTIONS_RETURN_FLAGS)
+		)
+	{
+		fprintf(pcmd->cFile
+				, ", p%s preturn_event"
+				, fsmFnEventType(pcmd)
+			   );
+	}
+
+	fprintf(pcmd->cFile
+			, ")\n{\n"
 			);
 
 	set_local_sub_machine_fsm_fn_event_var(pcmd);
@@ -1861,13 +1858,16 @@ static void set_local_fsm_fn_event_var(pCMachineData pcmd)
 
 	if (pmi->data_block_count)
 	{
+		char *fmt_str = pmi->modFlags & mfTranslatorsReturnEvents
+						? "\t%s e = translateEventData(%s, event);\n\n"
+						: "\t%s e = event->event;\n\n\ttranslateEventData(%s, event);\n"
+						;
+
 		fprintf(pcmd->cFile
-				, "\t%s e = %s"
+				, fmt_str
 				, eventType(pcmd)
-				, pmi->modFlags & mfTranslatorsReturnEvents
-				  ? "translateEventData(&pfsm->data, event);\n\n"
-				  : "event->event;\n\n\ttranslateEventData(&pfsm->data, event);\n"
-				);
+				, pmi->translators_implemented_by_machine ? "pfsm" : "&pfsm->data"
+			   );
 	}
 	else
 	{
@@ -1887,12 +1887,17 @@ static void set_local_sub_machine_fsm_fn_event_var(pCMachineData pcmd)
 
 	if (pmi->data_translator_count)
 	{
-		if (pmi->modFlags & mfTranslatorsReturnEvents)
+		if (TRANSLATORS_RETURN_EVENTS(pmi))
 		{
 			fprintf(pcmd->cFile
-					, "\t%s e = translateEventData(%spparent_data, event);\n\n"
-					, eventType(pcmd)
-					, pmi->data ? "&pfsm->data, " : ""
+					, "\t%s e = translateEventData(%spparent_data, event%s);\n\n"
+					, translatorReturnType(pcmd)
+					, pmi->translators_implemented_by_machine
+					  ? "pfsm, "
+					  : pmi->data ? "&pfsm->data, " : ""
+					, pmi->modFlags & mfTranslatorImplementing
+					  ? ", pevent_data"
+					  : ""
 					);
 		}
 		else
@@ -1906,8 +1911,11 @@ static void set_local_sub_machine_fsm_fn_event_var(pCMachineData pcmd)
 			}
 
 			fprintf(pcmd->cFile
-					, "\ttranslateEventData(%spparent_data, event);\n\n"
+					, "\ttranslateEventData(%spparent_data, event%s);\n\n"
 					, pmi->data ? "&pfsm->data, " : ""
+					, pmi->modFlags & mfTranslatorImplementing
+					  ? ", pevent_data"
+					  : ""
 				   );
 		}
 	}

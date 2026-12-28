@@ -517,6 +517,7 @@ void writeOriginalSwitchSubFSMLoopArv(pFSMCOutputGenerator pfsmcog)
    pCMachineData pcmd = pfsmcog->pcmd;
    pMACHINE_INFO pmi  = pcmd->pmi;
    char *tab          = pmi->has_single_pai_events ? "\t" : "";
+   char *event_str    = TRANSLATORS_RETURN_EVENTS(pmi) ? "e" : "event";
 
    FSMLANG_DEVELOP_PRINTF(pfsmcog->pcmd->cFile, "/* FSMLANG_DEVELOP: %s */\n", __func__);
 
@@ -535,18 +536,16 @@ void writeOriginalSwitchSubFSMLoopArv(pFSMCOutputGenerator pfsmcog)
 	   fprintf(pcmd->cFile
 			   , "%s\tif (((%s >= THIS(firstEvent)) && (%s < THIS(noEvent)))\n"
 			   , tab
-			   , pmi->modFlags & ACTIONS_RETURN_FLAGS ? "event" : "e"
-			   , pmi->modFlags & ACTIONS_RETURN_FLAGS ? "event" : "e"
+			   , event_str
+			   , event_str
 			   );
 
 	   if (pmi->modFlags & ARTIFACTS_IMPLEMENTING_FLAGS)
 	   {
-		   print_ancestor_event_conditional(pcmd->cFile
+		   print_ancestor_event_conditionals(pcmd->cFile
 											, pcmd
 											, tab
-											, pmi->modFlags & ACTIONS_RETURN_FLAGS
-											  ? "event"
-											  : "e"
+											 , event_str
 											);
 	   }
 
@@ -562,12 +561,15 @@ void writeOriginalSwitchSubFSMLoopArv(pFSMCOutputGenerator pfsmcog)
    if (pmi->machine_list)
    {
        fprintf(pcmd->cFile
-               , "\t}\n\telse if ((event > THIS(noEvent))\n\t\t&& (event < THIS(lastEvent)))\n\t{\n\t\t"
+               , "\t}\n\telse if ((%s > THIS(noEvent))\n\t\t&& (%s < THIS(lastEvent)))\n\t{\n\t\t"
+			   , event_str
+			   , event_str
               );
 
 	   fprintf(pcmd->cFile
-			   , "%sfindAndRunSubMachine(pfsm, event);\n\t}\n"
+			   , "%sfindAndRunSubMachine(pfsm, %s);\n\t}\n"
 			   , pmi->submachine_inhibitor_count ? "if (doNotInhibitSubMachines(pfsm->state))\n\t\t\t  " : ""
+			   , event_str
 			   );
    }
 

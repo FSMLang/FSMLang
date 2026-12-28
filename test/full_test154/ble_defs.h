@@ -6,11 +6,11 @@
 
 typedef enum
 {
-	ble_disconnect
-	, ble_adv_packet
-	, ble_connect
-	, ble_gatt_message
-	, ble_num_entries
+    ble_disconnect
+    , ble_adv_packet
+    , ble_connect
+    , ble_gatt_message
+    , ble_num_entries
 } ble_event_e;
 
 #define GATT_MSG_SIZE   252
@@ -26,19 +26,19 @@ typedef struct _ble_event_str_ ble_event_str, *pble_event_str;
 
 struct _gatt_message_str_
 {
-	uint16_t characteristic;
-	uint8_t  data[GATT_MSG_SIZE];
+    uint16_t characteristic;
+    uint8_t  data[GATT_MSG_SIZE];
 };
 
 union _ble_event_data_u_
 {
-	gatt_message_str gatt_msg;
-	uint8_t          adv_packet[ADV_PACKET_SIZE];
+    gatt_message_str gatt_msg;
+    uint8_t          adv_packet[ADV_PACKET_SIZE];
 };
 
 struct _ble_event_str_
 {
-	ble_event_e    type;
-	ble_event_data data;
+    ble_event_e    type;
+    ble_event_data data;
 };
 

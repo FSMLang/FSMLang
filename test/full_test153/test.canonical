@@ -5,6 +5,7 @@ communicator_activate_all
 event: communicator_commands_activate; state: communicator_commands_initial
 communicator_commands_noAction
 end state: communicator_commands_waiting_pairing_info
+ble: translating event: communicator_ble_activate
 communicator_ble_grab_parent_data_ptrs
 event: communicator_ble_activate; state: communicator_ble_initial
 communicator_ble_noAction
@@ -43,19 +44,23 @@ communicator_commands_check_pairing_info
 end state: communicator_commands_pairing_info_found
 event: communicator_configuration_complete; state: communicator_waiting
 communicator_start_looking
+ble: translating event: communicator_ble_configuration_complete
 communicator_ble_check_configuration
 event: communicator_ble_do_scan; state: communicator_ble_waiting
 communicator_ble_noAction
 communicator_ble_start_scanning
 end state: communicator_ble_scanning
+first_connection: translating event: communicator_first_connection_activate
 event: communicator_first_connection_activate; state: communicator_first_connection_initial
 communicator_first_connection_noAction
 end state: communicator_first_connection_waiting
 end state: communicator_first_time_connect
 communicator_grab_ble_comm
 event: communicator_ble_comm; state: communicator_first_time_connect
-event: communicator_ble_comm; state: communicator_first_connection_waiting
+first_connection: translating event: communicator_ble_comm
+event: communicator_first_connection_ble_comm; state: communicator_first_connection_waiting
 communicator_first_connection_share_parent_ble_comm
+ble: translating event: communicator_ble_ble_comm
 communicator_ble_translate_ble_comm
 event: communicator_ble_adv_packet; state: communicator_ble_scanning
 communicator_ble_parse_adv_packet
@@ -64,22 +69,24 @@ communicator_ble_report_connection
 communicator_ble_stop_scanning
 communicator_ble_set_defaults
 end state: communicator_ble_waiting
-event: communicator_peer_connected; state: communicator_first_connection_waiting
 communicator_first_connection_act_start_auth1
 end state: communicator_first_connection_auth1
 end state: communicator_first_time_connect
 event: communicator_auth1_complete; state: communicator_first_time_connect
-event: communicator_auth1_complete; state: communicator_first_connection_auth1
+first_connection: translating event: communicator_auth1_complete
+event: communicator_first_connection_auth1_complete; state: communicator_first_connection_auth1
 communicator_first_connection_act_start_auth2
 end state: communicator_first_connection_auth2
 end state: communicator_first_time_connect
 event: communicator_auth2_complete; state: communicator_first_time_connect
-event: communicator_auth2_complete; state: communicator_first_connection_auth2
+first_connection: translating event: communicator_auth2_complete
+event: communicator_first_connection_auth2_complete; state: communicator_first_connection_auth2
 communicator_first_connection_start_data_sync
 end state: communicator_first_connection_data_sync
 end state: communicator_first_time_connect
 event: communicator_peer_data_synced; state: communicator_first_time_connect
-event: communicator_peer_data_synced; state: communicator_first_connection_data_sync
+first_connection: translating event: communicator_peer_data_synced
+event: communicator_first_connection_peer_data_synced; state: communicator_first_connection_data_sync
 communicator_first_connection_report_done
 end state: communicator_first_connection_done
 event: communicator_peer_data_synced; state: communicator_connected_to_peer
@@ -92,6 +99,7 @@ communicator_activate_all
 event: communicator_commands_activate; state: communicator_commands_initial
 communicator_commands_noAction
 end state: communicator_commands_waiting_pairing_info
+ble: translating event: communicator_ble_activate
 communicator_ble_grab_parent_data_ptrs
 event: communicator_ble_activate; state: communicator_ble_initial
 communicator_ble_noAction
@@ -175,11 +183,13 @@ communicator_commands_check_pairing_info
 end state: communicator_commands_pairing_info_found
 event: communicator_configuration_complete; state: communicator_waiting
 communicator_start_looking
+ble: translating event: communicator_ble_configuration_complete
 communicator_ble_check_configuration
 event: communicator_ble_do_connect; state: communicator_ble_waiting
 communicator_ble_noAction
 communicator_ble_start_connection_timer
 end state: communicator_ble_waiting_for_connection_window
+first_connection: translating event: communicator_first_connection_activate
 event: communicator_first_connection_activate; state: communicator_first_connection_initial
 communicator_first_connection_noAction
 end state: communicator_first_connection_waiting
@@ -187,6 +197,7 @@ end state: communicator_first_time_connect
 
 test: force_find_and_run
 event: communicator_first_connection_activate; state: communicator_initial
+first_connection: translating event: communicator_first_connection_activate
 event: communicator_first_connection_activate; state: communicator_first_connection_initial
 communicator_first_connection_noAction
 end state: communicator_first_connection_waiting

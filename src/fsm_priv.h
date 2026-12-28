@@ -134,6 +134,11 @@ typedef enum ANCESTRY_INCLUSION
 
 #define ACTIONS_RETURN_FLAGS (mfActionsReturnStates | mfActionsReturnVoid)
 #define ARTIFACTS_IMPLEMENTING_FLAGS (mfStateImplementing | mfTranslatorImplementing)
+#define TRANSLATORS_RETURN_EVENTS(A) (((A)->data_translator_count > 0) && (((A)->modFlags & mfTranslatorsReturnEvents) \
+|| ((A)->modFlags & ARTIFACTS_IMPLEMENTING_FLAGS)))
+#define TRANSLATORS_FORCED_TO_RETURN_EVENTS(A) (((A)->modFlags & ARTIFACTS_IMPLEMENTING_FLAGS) \
+&& !((A)->modFlags & mfTranslatorsReturnEvents))
+#define TRANSLATORS_DESIGNED_TO_RETURN_EVENTS(A) ((A)->modFlags & mfTranslatorsReturnEvents)
 
 typedef struct _id_info_				 ID_INFO,                 *pID_INFO;
 typedef struct _action_se_info_	         ACTION_SE_INFO,          *pACTION_SE_INFO;

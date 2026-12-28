@@ -239,6 +239,23 @@ char* translatorReturnType(pCMachineData pcmd)
 	*/
 	static char *void_str = "void";
 
+	if (TRANSLATORS_RETURN_EVENTS(pcmd->pmi))
+	{
+		return eventType(pcmd);
+	}
+
+	return void_str;
+
+}
+
+char* designedTranslatorReturnType(pCMachineData pcmd)
+{
+	/* The strategy here is different from the other string functions
+	   since the answer is either "void" or "the same string that eventType
+	   gives you.
+	*/
+	static char *void_str = "void";
+
 	if (pcmd->pmi->modFlags & mfTranslatorsReturnEvents)
 	{
 		return eventType(pcmd);
@@ -985,6 +1002,37 @@ char *nuMachineName(pCMachineData pcmd)
 }
 
 /**
+ * Returns the "fully qualified" upper-case machine name. "Fully
+ * qualified" means that the full ancestry is prepended to the
+ * name.
+ * 
+ * @author Steven Stanton (12/21/2026)
+ * 
+ * @param pcmd   
+ * 
+ * @return char* 
+ */
+char *ucnuMachineName(pCMachineData pcmd)
+{
+	FILE          *tmp;
+
+	if (!pcmd->ucnu_machine_name)
+	{
+		/* use a temporary file to exploit streaming function, avoiding messy strlen calc */
+		if (NULL != (tmp = tmpfile()))
+		{
+			printAncestry(pcmd->pmi, tmp, "_", alc_upper, ai_include_self | ai_omit_ultimate);
+
+			pcmd->ucnu_machine_name = create_string_from_file(tmp, NULL);
+
+		}
+	}
+
+	return pcmd->ucnu_machine_name;
+
+}
+
+/**
  * This function returns a name suitable for use with user
  * defined functions.  If the command line argument
  * --short-user-fn-names was set <i>true</i>, then this is
@@ -1192,6 +1240,41 @@ char *nuMachineNamePmi(pMACHINE_INFO pmi, char **pcp)
 	if (NULL != (tmp = tmpfile()))
 	{
 		printAncestry(pmi, tmp, "_", alc_lower, ai_include_self | ai_omit_ultimate);
+
+		*pcp = create_string_from_file(tmp, NULL);
+
+	}
+
+	return *pcp;
+
+}
+
+/**
+ * Returns a string composed of the machine name, in upper
+ * case, fully qualified, save that the ulitmate parent is
+ * omitted.
+ *
+ * Memory will be allocated for the string; this must be freed
+ * by the caller.
+ * 
+ * @author Steven Stanton (12/21/2026)
+ * 
+ * @param pmi    The machine to name
+ * @param pcp    pointer to a character pointer; this will point
+ *  			 to the allocated memory
+ * 
+ * @return char* *pcp.
+ */
+char *ucnuMachineNamePmi(pMACHINE_INFO pmi, char **pcp)
+{
+	FILE          *tmp;
+
+	*pcp = NULL;
+
+	/* use a temporary file to exploit streaming function, avoiding messy strlen calc */
+	if (NULL != (tmp = tmpfile()))
+	{
+		printAncestry(pmi, tmp, "_", alc_upper, ai_include_self | ai_omit_ultimate);
 
 		*pcp = create_string_from_file(tmp, NULL);
 

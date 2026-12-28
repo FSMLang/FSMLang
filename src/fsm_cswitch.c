@@ -268,6 +268,7 @@ static void writeActionsReturnStateSwitchSubFSM(pFSMCOutputGenerator pfsmcog)
 
    pCMachineData pcmd = pfsmcog->pcmd;
    pMACHINE_INFO pmi  = pcmd->pmi;
+   char         *event_str = TRANSLATORS_RETURN_EVENTS(pmi) ? "e" : "event";
 
    FSMLANG_DEVELOP_PRINTF(pcmd->cFile, "/* FSMLANG_DEVELOP: %s */\n", __func__);
 
@@ -283,7 +284,8 @@ static void writeActionsReturnStateSwitchSubFSM(pFSMCOutputGenerator pfsmcog)
    if (pmi->machine_list)
    {
       fprintf(pcmd->cFile
-              , "\tif (event < THIS(noEvent))\n\t{\n"
+              , "\tif (%s < THIS(noEvent))\n\t{\n"
+			  , event_str
               );
 	  tab_level++;
    }
@@ -292,7 +294,8 @@ static void writeActionsReturnStateSwitchSubFSM(pFSMCOutputGenerator pfsmcog)
    {
 	  print_tab_levels(pcmd->cFile,tab_level);
       fprintf(pcmd->cFile
-              , "\tif (eventIsNotHandledInAllStates(pfsm,event))\n"
+              , "\tif (eventIsNotHandledInAllStates(pfsm,%s))\n"
+			  , event_str
               );
 	  print_tab_levels(pcmd->cFile,tab_level);
       fprintf(pcmd->cFile
@@ -303,7 +306,8 @@ static void writeActionsReturnStateSwitchSubFSM(pFSMCOutputGenerator pfsmcog)
 
    print_tab_levels(pcmd->cFile,tab_level);
    fprintf(pcmd->cFile
-           , "\ts = ((* (*pfsm->statesArray)[pfsm->state])(pfsm,event));\n\n"
+           , "\ts = ((* (*pfsm->statesArray)[pfsm->state])(pfsm,%s));\n\n"
+		   , event_str
            );
 
    print_tab_levels(pcmd->cFile,tab_level);
@@ -374,7 +378,8 @@ static void writeActionsReturnStateSwitchSubFSM(pFSMCOutputGenerator pfsmcog)
 
 	  print_tab_levels(pcmd->cFile,tab_level);
       fprintf(pcmd->cFile
-              , "\tfindAndRunSubMachine(pfsm, event);\n"
+              , "\tfindAndRunSubMachine(pfsm, %s);\n"
+			  , event_str
               );
 	  print_tab_levels(pcmd->cFile,tab_level);
       fprintf(pcmd->cFile
@@ -954,18 +959,6 @@ static void defineCSwitchMachineFSM(pFSMCOutputGenerator pfsmcog)
    fprintf(pcmd->cFile, "\n");
 
    fprintf(pcmd->cFile
-           , "#ifndef EVENT_IS_NOT_EXCLUDED_FROM_LOG\n"
-           );
-
-   fprintf(pcmd->cFile
-           , "#define EVENT_IS_NOT_EXCLUDED_FROM_LOG(e) ((e) == (e))\n"
-           );
-
-   fprintf(pcmd->cFile
-           , "#endif\n"
-           );
-
-   fprintf(pcmd->cFile
 		   , "void %sFSM(p%s pfsm, %s event)\n{\n"
 		   , generate_instance ? machineName(pcmd) : fqMachineName(pcmd)
 		   , fsmType(pcmd)
@@ -1000,18 +993,6 @@ static void defineCSwitchSubMachineFSM(pFSMCOutputGenerator pfsmcog)
 	FSMLANG_DEVELOP_PRINTF(pcmd->cFile, "/* FSMLANG_DEVELOP: %s */\n", __func__);
 
    fprintf(pcmd->cFile, "\n");
-
-   fprintf(pcmd->cFile
-           , "#ifndef EVENT_IS_NOT_EXCLUDED_FROM_LOG\n"
-           );
-
-   fprintf(pcmd->cFile
-           , "#define EVENT_IS_NOT_EXCLUDED_FROM_LOG(e) (e == e)\n"
-           );
-
-   fprintf(pcmd->cFile
-           , "#endif\n"
-           );
 
    if (pmi->states_with_entry_fns_count || pmi->states_with_exit_fns_count)
    {
@@ -2185,14 +2166,16 @@ static void writeSwitchSubFSMLoopInnards(pFSMCOutputGenerator pfsmcog, char *tab
    pCMachineData pcmd = pfsmcog->pcmd;
    pMACHINE_INFO pmi  = pfsmcog->pcmd->pmi;
    char *tab          = pmi->has_single_pai_events ? "\t" : "";
+   char *event_str    = TRANSLATORS_RETURN_EVENTS(pmi) ? "e" : "event";
 
    if (pmi->has_single_pai_events)
    {
       if (pmi->modFlags & ACTIONS_RETURN_FLAGS)
       {
          fprintf(pcmd->cFile
-                 , "%s\tif (eventIsNotHandledInAllStates(pfsm,event))\n%s\t{\n"
+                 , "%s\tif (eventIsNotHandledInAllStates(pfsm,%s))\n%s\t{\n"
 				 , tabstr
+				 , event_str
 				 , tabstr
                  );
       }
@@ -2202,7 +2185,7 @@ static void writeSwitchSubFSMLoopInnards(pFSMCOutputGenerator pfsmcog, char *tab
                  , "%s\tif (((e = checkWhetherEventIsHandledInAllStates(pfsm,e)) < THIS(noEvent) && (e >= THIS(firstEvent)))"
 				 , tabstr
                  );
-		 print_ancestor_event_conditional(pcmd->cFile, pcmd, tab, "e");
+		 print_ancestor_event_conditionals(pcmd->cFile, pcmd, tab, "e");
          fprintf(pcmd->cFile
 				 , "%s\t\t)\n%s\t{\n"
 				 , tabstr
@@ -2215,10 +2198,11 @@ static void writeSwitchSubFSMLoopInnards(pFSMCOutputGenerator pfsmcog, char *tab
    {
       fprintf(pcmd->cFile
 			   , compact_action_array
-			     ? "%s%s\t(*pfsm->currentState)(pfsm,event);\n"
-			     : "%s%s\t(*(*pfsm->statesArray)[pfsm->state])(pfsm,event);\n"
+			     ? "%s%s\t(*pfsm->currentState)(pfsm,%s);\n"
+			     : "%s%s\t(*(*pfsm->statesArray)[pfsm->state])(pfsm,%s);\n"
 			  , tabstr
 			  , tab
+			  , event_str
               );
    }
    else
@@ -3018,11 +3002,11 @@ static void set_local_sub_machine_fsm_fn_event_var(pCMachineData pcmd)
 
 	if (pmi->data_translator_count)
 	{
-		if (pmi->modFlags & mfTranslatorsReturnEvents)
+		if (TRANSLATORS_RETURN_EVENTS(pmi))
 		{
 			fprintf(pcmd->cFile
 					, "\t%s e = translateEventData(%spparent_data, event%s);\n\n"
-					, eventType(pcmd)
+					, translatorReturnType(pcmd)
 					, pmi->translators_implemented_by_machine
 					  ? "pfsm, "
 					  : pmi->data ? "&pfsm->data, " : ""

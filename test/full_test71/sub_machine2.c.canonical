@@ -51,9 +51,6 @@ static void * const sub_machine2_INSTANCES[top_level_numInstances] = {
 	  &sub_machine2_INSTANCE0
 };
 
-#ifndef EVENT_IS_NOT_EXCLUDED_FROM_LOG
-#define EVENT_IS_NOT_EXCLUDED_FROM_LOG(e) (e == e)
-#endif
 static TOP_LEVEL_EVENT sub_machine2FSM(pSUB_MACHINE2 pfsm, TOP_LEVEL_EVENT event)
 {
 	TOP_LEVEL_EVENT e = event;
@@ -63,6 +60,9 @@ static TOP_LEVEL_EVENT sub_machine2FSM(pSUB_MACHINE2 pfsm, TOP_LEVEL_EVENT event
 	{
 
 #ifdef TOP_LEVEL_SUB_MACHINE2_DEBUG
+#ifndef EVENT_IS_NOT_EXCLUDED_FROM_LOG
+#define EVENT_IS_NOT_EXCLUDED_FROM_LOG(e) ((e) == (e))
+#endif
 if ((EVENT_IS_NOT_EXCLUDED_FROM_LOG(e))
     && (e >= THIS(firstEvent))
     && (e < THIS(noEvent))
