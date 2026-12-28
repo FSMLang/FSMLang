@@ -245,7 +245,7 @@ void define_artifact_implementing_machine_run_functions(pCMachineData);
 void printSubMachinesDeclarations(pCMachineData,pMACHINE_INFO);
 void printFSMMachineDebugBlock(pCMachineData,pMACHINE_INFO,bool);
 void printFSMSubMachineDebugBlock(pCMachineData,pMACHINE_INFO,bool);
-void printFSMArtifactImplementorDebugBlock(pCMachineData,pMACHINE_INFO,char*);
+void printFSMArtifactImplementorDebugBlock(pCMachineData,char*);
 void print_action_function_declaration(pCMachineData,char*);
 void print_transition_fn_declaration_ars(pCMachineData,FILE*,char*);
 void print_weak_action_function_body_omitting_return_statement(char*,pITERATOR_HELPER);

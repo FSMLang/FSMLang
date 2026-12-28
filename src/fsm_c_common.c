@@ -4823,7 +4823,7 @@ static void print_event_data_manager_main_body(pCMachineData pcmd)
 	{
 		if (pcmd->parent_pcmd)
 		{
-			printFSMArtifactImplementorDebugBlock(pcmd, pcmd->pmi, "event");
+			printFSMArtifactImplementorDebugBlock(pcmd, "event");
 		}
 		fprintf(pcmd->cFile
 				, "\t%s retVal = %sevent;\n"
@@ -5767,7 +5767,7 @@ void define_artifact_implementing_machine_run_functions(pCMachineData pcmd)
 
 }
 
-void printFSMArtifactImplementorDebugBlock(pCMachineData pcmd, pMACHINE_INFO pmi, char *event_str)
+void printFSMArtifactImplementorDebugBlock(pCMachineData pcmd, char *event_str)
 {
 	fprintf(pcmd->cFile
 			, "#ifdef %s_DEBUG\n"

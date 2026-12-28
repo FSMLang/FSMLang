@@ -239,7 +239,7 @@ void print_event_conditional(FILE *fout, pCMachineData pcmd, char *event_str, bo
 			   );
 		ancestor
 			? print_ancestor_macro(fout, pcmd) 
-			: fprintf(fout, "%s", ucnuMachineName(pcmd))
+			: (void) fprintf(fout, "%s", ucnuMachineName(pcmd))
 			;
 		fprintf(fout
 				, "(firstEvent)) && "
@@ -252,7 +252,7 @@ void print_event_conditional(FILE *fout, pCMachineData pcmd, char *event_str, bo
 			);
 	ancestor
 		? print_ancestor_macro(fout, pcmd) 
-		: fprintf(fout, "%s", ucnuMachineName(pcmd))
+		: (void) fprintf(fout, "%s", ucnuMachineName(pcmd))
 		;
 	fprintf(fout
 			, "(%s))%s"
